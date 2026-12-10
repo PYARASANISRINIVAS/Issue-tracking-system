@@ -1,0 +1,318 @@
+/* Issue page top card: title, status, progress, filled-in details, description. */
+
+.ov-card {
+  padding: 22px 24px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #111827;
+}
+
+.ov-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ov-heading { min-width: 0; }
+
+.ov-id {
+  color: #6b7280;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ov-heading h1 {
+  margin: 2px 0 4px;
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.3px;
+  overflow-wrap: anywhere;
+}
+
+.ov-meta {
+  margin: 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.ov-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.ov-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #374151;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+/* status: colour only where it means something */
+.ov-status-open,
+.ov-status-reopened { background: #fef3c7; color: #92400e; }
+.ov-status-acknowledged,
+.ov-status-working { background: #eef2ff; color: #4338ca; }
+.ov-status-resolved,
+.ov-status-closed { background: #dcfce7; color: #166534; }
+.ov-status-withdrawn { background: #f3f4f6; color: #6b7280; }
+
+/* priority: a dot plus text on a plain badge */
+.ov-badge[class*="ov-priority-"] {
+  border: 1px solid #e5e7eb;
+  background: #ffffff;
+}
+
+.ov-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #9ca3af;
+}
+
+.ov-priority-urgent .ov-dot { background: #dc2626; }
+.ov-priority-high .ov-dot { background: #f97316; }
+.ov-priority-medium .ov-dot { background: #6b7280; }
+.ov-priority-low .ov-dot { background: #d1d5db; }
+
+/* progress: a thin bar of five steps */
+.ov-progress {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 4px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ov-step {
+  padding-top: 8px;
+  border-top: 3px solid #e5e7eb;
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.ov-step-done {
+  border-top-color: #4f46e5;
+  color: #4b5563;
+}
+
+.ov-step-current {
+  border-top-color: #4f46e5;
+  color: #4338ca;
+  font-weight: 700;
+}
+
+.ov-withdrawn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 18px 0 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+/* details: plain label / value pairs */
+.ov-details {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 14px 20px;
+  margin: 20px 0 0;
+  padding: 16px 0;
+  border-top: 1px solid #f3f4f6;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.ov-details dt {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.ov-details dd {
+  margin: 2px 0 0;
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.ov-details dd.ov-muted,
+.ov-dim { color: #9ca3af; font-weight: 400; }
+
+.ov-description {
+  margin: 16px 0 0;
+  color: #374151;
+  font-size: 14px;
+  line-height: 1.65;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.ov-block { margin-top: 16px; }
+
+.ov-block h3 {
+  margin: 0 0 8px;
+  color: #6b7280;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.ov-tried {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 13px;
+}
+
+.ov-tried li {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ov-tried .icon { color: #16a34a; }
+
+.ov-resolution {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-left: 3px solid #16a34a;
+  border-radius: 0 8px 8px 0;
+  background: #f0fdf4;
+  font-size: 13px;
+}
+
+.ov-resolution strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #166534;
+}
+
+.ov-resolution p {
+  margin: 6px 0 0;
+  color: #374151;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 640px) {
+  .ov-card { padding: 18px; }
+  .ov-top { flex-direction: column; }
+  .ov-badges { justify-content: flex-start; }
+  .ov-step { font-size: 10.5px; }
+}
+
+/* lifecycle: five small dots and one short line */
+.ov-life {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 4px;
+}
+
+.ov-life-dots {
+  display: flex;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ov-life-dots li {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #e5e7eb;
+}
+
+.ov-life-dots li + li { margin-left: 18px; position: relative; }
+
+.ov-life-dots li + li::before {
+  content: "";
+  position: absolute;
+  right: 10px;
+  top: 3.5px;
+  width: 14px;
+  height: 1px;
+  background: #e5e7eb;
+}
+
+.ov-life-dots .ov-life-done { background: #4f46e5; }
+.ov-life-dots .ov-life-done + li::before,
+.ov-life-dots .ov-life-done + .ov-life-done::before { background: #a5b4fc; }
+.ov-life-dots .ov-life-current { background: #4f46e5; box-shadow: 0 0 0 3px #e0e7ff; }
+
+.ov-life-text { color: #6b7280; font-size: 12.5px; }
+
+/* lifecycle as icons joined by a line; one short word under each */
+.ov-flow {
+  display: flex;
+  margin: 18px 0 6px;
+  padding: 0;
+  list-style: none;
+}
+
+.ov-flow li {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.ov-flow li + li::before {
+  content: "";
+  position: absolute;
+  top: 15px;
+  right: calc(50% + 20px);
+  left: calc(-50% + 20px);
+  height: 2px;
+  border-radius: 2px;
+  background: #e5e7eb;
+}
+
+.ov-flow-icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #f3f4f6;
+  color: #9ca3af;
+}
+
+.ov-flow-label { color: #9ca3af; font-size: 11.5px; }
+
+.ov-flow-done .ov-flow-icon { background: #eef2ff; color: #4f46e5; }
+.ov-flow-done + li::before,
+.ov-flow-current::before { background: #a5b4fc !important; }
+.ov-flow-done .ov-flow-label { color: #6b7280; }
+
+.ov-flow-current .ov-flow-icon {
+  background: #4f46e5;
+  color: #ffffff;
+  box-shadow: 0 0 0 4px #e0e7ff;
+}
+
+.ov-flow-current .ov-flow-label { color: #111827; font-weight: 600; }
+
+/* a little less height for the lifecycle */
+.ov-flow { margin: 12px 0 2px; }
+.ov-flow li { gap: 4px; }
+.ov-flow-icon { width: 26px; height: 26px; }
+.ov-flow-icon .icon { width: 12px; height: 12px; }
+.ov-flow li + li::before { top: 12px; right: calc(50% + 17px); left: calc(-50% + 17px); }
+.ov-flow-label { font-size: 11px; }
+.ov-flow-current .ov-flow-icon { box-shadow: 0 0 0 3px #e0e7ff; }

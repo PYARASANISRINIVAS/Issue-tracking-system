@@ -1,0 +1,135 @@
+const API = import.meta.env.VITE_API_URL || "http://localhost:8000";
+
+export function logout() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("role");
+  localStorage.removeItem("department");
+}
+
+function decodeToken(t) {
+  try {
+    // JWTs are base64url-encoded; atob needs standard base64.
+    const b64 = t.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+    return JSON.parse(atob(b64));
+  } catch {
+    return null;
+  }
+}
+
+// Returns the token only while it's present and unexpired; clears it otherwise.
+export function getToken() {
+  const t = localStorage.getItem("token");
+  if (!t) return null;
+  const payload = decodeToken(t);
+  if (!payload || (payload.exp && payload.exp * 1000 <= Date.now())) {
+    logout();
+    return null;
+  }
+  return t;
+}
+
+// The server is the source of truth for roles. The token's role can be stale
+// after a manager changes it, so prefer the role last returned by /me.
+export function getUser() {
+  const t = getToken();
+  if (!t) return null;
+  const payload = decodeToken(t);
+  const role = localStorage.getItem("role") || payload.role;
+  // Agents work for one department, set by a manager (null until then).
+  const department = localStorage.getItem("department") || null;
+  return { ...payload, role, department };
+}
+export function getRole() { return getUser()?.role || null; }
+
+function authHeaders() {
+  return { "Content-Type": "application/json", Authorization: "Bearer " + getToken() };
+}
+
+// Turns FastAPI error bodies into a readable message. 422 responses carry
+// a list of validation errors rather than a string.
+function errorMessage(body, fallback) {
+  const d = body?.detail;
+  if (typeof d === "string") return d;
+  if (Array.isArray(d) && d.length) {
+    return d.map((e) => {
+      const field = Array.isArray(e.loc) ? e.loc[e.loc.length - 1] : "";
+      return field && field !== "body" ? `${field}: ${e.msg}` : e.msg;
+    }).join("; ");
+  }
+  return fallback;
+}
+
+export async function login(username, password) {
+  const res = await fetch(API + "/login", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ username, password }),
+  });
+  if (!res.ok) throw new Error("Login failed");
+  const data = await res.json();
+  localStorage.setItem("token", data.token);
+  localStorage.removeItem("role");
+  localStorage.removeItem("department");
+}
+
+async function req(path, options = {}) {
+  const res = await fetch(API + path, { headers: authHeaders(), ...options });
+  if (res.status === 401) {
+    // Expired, invalid, or the account was deleted: end the session.
+    logout();
+    if (window.location.pathname !== "/login") window.location.assign("/login");
+    throw new Error("Your session has expired. Please sign in again.");
+  }
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    const err = new Error(errorMessage(body, "Request failed"));
+    err.status = res.status;
+    throw err;
+  }
+  return res.json();
+}
+
+// Fetches the current user's role from the server and remembers it.
+export async function refreshMe() {
+  const me = await req("/me");
+  localStorage.setItem("role", me.role);
+  if (me.department) localStorage.setItem("department", me.department);
+  else localStorage.removeItem("department");
+  return me;
+}
+
+export const getIssues    = () => req("/issues");
+export const getIssue     = (id) => req("/issues/" + id);
+export const raiseIssue   = (issue) => req("/issues", { method: "POST", body: JSON.stringify(issue) });
+export const updateStatus = (id, status, note) => req(`/issues/${id}/status`, { method: "PUT", body: JSON.stringify({ status, note }) });
+export const reopenIssue  = (id) => req(`/issues/${id}/reopen`, { method: "POST" });
+export const withdrawIssue= (id) => req(`/issues/${id}/withdraw`, { method: "POST" });
+export const confirmIssue = (id) => req(`/issues/${id}/confirm`, { method: "POST" });
+export const routeIssue   = (id, department) => req(`/issues/${id}/route`, { method: "PUT", body: JSON.stringify({ department }) });
+export const assignIssue  = (id, assigned_to) => req(`/issues/${id}/assign`, { method: "PUT", body: JSON.stringify({ assigned_to }) });
+export const getActivity  = (id) => req(`/issues/${id}/activity`);
+// Staff only: requester details + what they did with the assistant, and AI hints.
+export const getIssueContext = (id) => req(`/issues/${id}/context`);
+export const getIssueHints   = (id, refresh = false) => req(`/issues/${id}/hints${refresh ? "?refresh=true" : ""}`);
+// Agent only: the assistant interviews the agent, then returns { question } or { summary }.
+export const resolutionChat = (id, messages, finish = false) =>
+  req(`/issues/${id}/resolution/chat`, { method: "POST", body: JSON.stringify({ messages, finish }) });
+export const getComments  = (id) => req(`/issues/${id}/comments`);
+export const addComment   = (id, body) => req(`/issues/${id}/comments`, { method: "POST", body: JSON.stringify({ body }) });
+export const getUsers     = () => req("/users");
+export const createUser   = (u) => req("/users", { method: "POST", body: JSON.stringify(u) });
+export const updateUserRole = (id, role, department = null) => req(`/users/${id}/role`, { method: "PUT", body: JSON.stringify({ role, department }) });
+export const updateUserDepartment = (id, department) => req(`/users/${id}/department`, { method: "PUT", body: JSON.stringify({ department }) });
+export const getAssignees = (issueId) => req(`/issues/${issueId}/assignees`);
+export const deleteUser   = (id) => req(`/users/${id}`, { method: "DELETE" });
+export const getAnalytics = () => req("/analytics");
+export const getIssueTimings = () => req("/analytics/timings");
+export const getTaxonomy  = () => req("/taxonomy");
+export const getDepartments   = () => req("/departments");
+export const addDepartment    = (name) => req("/departments", { method: "POST", body: JSON.stringify({ name }) });
+export const removeDepartment = (name) => req(`/departments/${encodeURIComponent(name)}`, { method: "DELETE" });
+
+// Intake chatbot. Each call returns { thread_id, messages, prompt }.
+export const intakeStart  = (text) => req("/intake/start", { method: "POST", body: JSON.stringify({ text }) });
+export const intakeReply  = (threadId, body) => req(`/intake/${threadId}/reply`, { method: "POST", body: JSON.stringify(body) });
+export const acknowledgeIssue = (id) => req(`/issues/${id}/acknowledge`, { method: "POST" });

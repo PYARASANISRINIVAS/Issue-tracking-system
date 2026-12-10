@@ -1,0 +1,133 @@
+/* Admin > Departments: add box and a plain list. Indigo is the one accent. */
+
+.dept-panel {
+  max-width: 720px;
+  padding: 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #111827;
+}
+
+.dept-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+.dept-add {
+  display: flex;
+  gap: 8px;
+}
+
+.dept-add input {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  color: #111827;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+
+.dept-add input:focus { border-color: #4f46e5; }
+
+.dept-add button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border: none;
+  border-radius: 8px;
+  background: #4f46e5;
+  color: #ffffff;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.dept-add button:hover:not(:disabled) { background: #4338ca; }
+.dept-add button:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.dept-msg {
+  margin: 12px 0 0;
+  padding: 9px 12px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.dept-err { background: #fef2f2; color: #b91c1c; }
+.dept-ok { background: #f0fdf4; color: #166534; }
+
+.dept-empty {
+  margin: 16px 0 0;
+  color: #6b7280;
+  font-size: 13px;
+}
+
+.dept-list {
+  margin: 16px 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: 1px solid #f3f4f6;
+}
+
+.dept-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 2px;
+  border-bottom: 1px solid #f3f4f6;
+}
+
+.dept-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dept-name strong {
+  font-size: 14px;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.dept-name span {
+  margin-top: 2px;
+  color: #6b7280;
+  font-size: 12.5px;
+}
+
+.dept-remove {
+  flex-shrink: 0;
+  padding: 6px 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 7px;
+  background: #ffffff;
+  color: #b91c1c;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.dept-remove:hover:not(:disabled) { border-color: #fecaca; background: #fef2f2; }
+.dept-remove:disabled { color: #9ca3af; cursor: not-allowed; }
+
+.dept-add button:focus-visible,
+.dept-remove:focus-visible {
+  outline: 2px solid #4f46e5;
+  outline-offset: 2px;
+}
+
+@media (max-width: 560px) {
+  .dept-add { flex-direction: column; }
+}

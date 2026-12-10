@@ -1,0 +1,300 @@
+.ih-card {
+  margin-bottom: 16px;
+  padding: 16px 20px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #111827;
+  font-size: 13.5px;
+}
+
+.ih-title {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.ih-block + .ih-block {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.ih-block-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin-bottom: 6px;
+}
+
+.ih-block-head h3 {
+  margin: 0;
+  color: #6b7280;
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.ih-dim { color: #6b7280; font-size: 12.5px; }
+.ih-affected { margin: 0 0 6px; }
+.ih-block > p.ih-dim { margin: 0; }
+
+.ih-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ih-past,
+.ih-ev {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 0;
+}
+
+.ih-past {
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ih-past:hover .ih-text { color: #4338ca; text-decoration: underline; }
+.ih-past:focus-visible { outline: 2px solid #4f46e5; outline-offset: 1px; }
+
+.ih-id { color: #9ca3af; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+
+.ih-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ih-past .ih-text { white-space: nowrap; }
+
+.ih-when {
+  flex-shrink: 0;
+  color: #9ca3af;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.ih-status {
+  flex-shrink: 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #4b5563;
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.ih-s-open, .ih-s-reopened, .ih-s-acknowledged { background: #fffbeb; color: #b45309; }
+.ih-s-working { background: #eef2ff; color: #4338ca; }
+.ih-s-resolved, .ih-s-closed { background: #ecfdf3; color: #15803d; }
+
+.ih-events .ih-ev { align-items: flex-start; }
+
+.ih-ev-dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  margin-top: 6px;
+  border-radius: 50%;
+  background: #d1d5db;
+}
+
+.ih-green .ih-ev-dot { background: #16a34a; }
+.ih-blue .ih-ev-dot { background: #4f46e5; }
+.ih-amber .ih-ev-dot { background: #f59e0b; }
+.ih-red .ih-ev-dot { background: #dc2626; }
+.ih-purple .ih-ev-dot { background: #a5b4fc; }
+
+.ih-note {
+  display: block;
+  margin-top: 2px;
+  color: #4b5563;
+  font-size: 12.5px;
+  white-space: pre-line;
+}
+
+.ih-more {
+  margin-top: 4px;
+  padding: 0;
+  border: none;
+  background: none;
+  color: #4338ca;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ih-more.ih-inline { margin-top: 0; font-size: 12.5px; }
+.ih-more:hover { text-decoration: underline; }
+.ih-more:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+
+.ih-block-head .ih-title { margin: 0; }
+.ih-card > .ih-block > .ih-block-head { margin-bottom: 8px; }
+.modal-body .ih-block-head h3 { display: none; }
+
+/* ---------- assistant chat button (top right of History) ---------- */
+.ih-chat-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 6px 12px 6px 6px;
+  border: 1px solid #c7d2fe;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3730a3;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, box-shadow 0.15s;
+}
+
+.ih-chat-btn em { color: #6366f1; font-style: normal; font-weight: 500; }
+
+.ih-chat-icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #9b5cf0, #5b6cf0);
+  color: #ffffff;
+  box-shadow: 0 0 10px rgba(124, 92, 240, 0.45);
+}
+
+.ih-chat-arrow { display: inline-flex; animation: ih-nudge 1.6s ease-in-out infinite; }
+
+@keyframes ih-nudge {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(4px); }
+}
+
+.ih-chat-btn:hover { background: #e0e7ff; box-shadow: 0 4px 12px rgba(79, 70, 229, 0.18); }
+.ih-chat-btn:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+
+.ih-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #f3f4f6;
+  color: #4b5563;
+  font-size: 13px;
+}
+
+/* ---------- history as a row of icons ---------- */
+.ih-card-trail .ih-block-head { margin-bottom: 14px; }
+
+.ih-trail {
+  display: flex;
+  gap: 0;
+  margin: 0;
+  padding: 4px 0 2px;
+  list-style: none;
+  overflow-x: auto;
+}
+
+.ih-step {
+  position: relative;
+  flex: 1 0 92px;
+  max-width: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 4px 4px;
+  border-radius: 10px;
+  outline: none;
+  cursor: default;
+}
+
+/* line joining the icons */
+.ih-step + .ih-step::before {
+  content: "";
+  position: absolute;
+  top: 20px;
+  right: calc(50% + 22px);
+  left: calc(-50% + 22px);
+  height: 2px;
+  background: #e5e7eb;
+}
+
+.ih-step-icon {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #f3f4f6;
+  color: #6b7280;
+  transition: transform 0.15s;
+}
+
+.ih-step-label { color: #111827; font-size: 13.5px; font-weight: 600; text-align: center; }
+.ih-step-time { color: #6b7280; font-size: 12px; }
+
+.ih-green .ih-step-icon { background: #dcfce7; color: #15803d; }
+.ih-blue .ih-step-icon { background: #e0e7ff; color: #4338ca; }
+.ih-amber .ih-step-icon { background: #fef3c7; color: #b45309; }
+.ih-red .ih-step-icon { background: #fee2e2; color: #b91c1c; }
+.ih-purple .ih-step-icon { background: #ede9fe; color: #6d28d9; }
+
+.ih-step:hover .ih-step-icon,
+.ih-step:focus-visible .ih-step-icon { transform: scale(1.1); }
+.ih-step:focus-visible { box-shadow: 0 0 0 2px #4f46e5; }
+
+/* hover card */
+.ih-tip {
+  position: absolute;
+  z-index: 20;
+  top: calc(100% + 6px);
+  left: 50%;
+  width: max-content;
+  max-width: 240px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  background: #111827;
+  color: #e5e7eb;
+  font-size: 12.5px;
+  line-height: 1.45;
+  text-align: left;
+  box-shadow: 0 10px 24px rgba(17, 24, 39, 0.25);
+  opacity: 0;
+  visibility: hidden;
+  transform: translate(-50%, -4px);
+  transition: opacity 0.12s, transform 0.12s;
+  pointer-events: none;
+}
+
+.ih-tip strong { color: #ffffff; font-size: 13px; }
+.ih-tip em { margin-top: 3px; color: #c7d2fe; font-style: normal; white-space: pre-line; }
+
+.ih-step:hover .ih-tip,
+.ih-step:focus .ih-tip { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+
+.ih-trail:has(.ih-step:hover),
+.ih-trail:has(.ih-step:focus) { overflow: visible; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ih-chat-arrow { animation: none; }
+}
+
+/* wrap instead of a scroll box, so the hover card is never clipped */
+.ih-trail { flex-wrap: wrap; row-gap: 14px; overflow: visible; }

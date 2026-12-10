@@ -1,0 +1,72 @@
+
+.acx-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  white-space: nowrap;
+}
+
+.acx-symbol {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 48px;
+}
+
+.acx-symbol span {
+  font-family: Arial, sans-serif;
+  font-size: 52px;
+  font-weight: 900;
+  font-style: italic;
+  color: #ffffff;
+  line-height: 1;
+}
+
+.acx-wordmark {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  white-space: nowrap;
+  font-family: Arial, sans-serif;
+  font-size: 27px;
+  font-weight: 800;
+  letter-spacing: -1.2px;
+}
+
+.acx-name {
+  color: #ffffff;
+}
+
+.agentix-name {
+  color: #2563eb;
+}
+
+/* Size variations */
+
+.acx-brand-small .acx-symbol {
+  width: 30px;
+  height: 34px;
+}
+
+.acx-brand-small .acx-symbol span {
+  font-size: 36px;
+}
+
+.acx-brand-small .acx-wordmark {
+  font-size: 19px;
+}
+
+.acx-brand-large .acx-symbol {
+  width: 55px;
+  height: 60px;
+}
+
+.acx-brand-large .acx-symbol span {
+  font-size: 65px;
+}
+
+.acx-brand-large .acx-wordmark {
+  font-size: 35px;
+}

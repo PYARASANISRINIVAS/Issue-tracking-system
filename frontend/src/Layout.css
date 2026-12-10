@@ -1,0 +1,288 @@
+
+/* Prevent the entire browser page from scrolling */
+html,
+body,
+#root {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+/* Application Layout (minimal: white, thin border, grey and light grey only) */
+.layout {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #f3f4f6;
+}
+
+/* Fixed Sidebar */
+.sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+
+  width: 240px;
+  height: 100%;
+  flex-shrink: 0;
+
+  display: flex;
+  flex-direction: column;
+
+  padding: 22px 14px 16px;
+
+  background: #1f2937;
+  color: #f9fafb;
+  border-right: none;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+
+  z-index: 1000;
+}
+
+/* Sidebar Branding */
+.sidebar-brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0 8px 18px;
+}
+
+/* dark grey sidebar: light logo */
+.sidebar .acx-name { color: #ffffff; }
+.sidebar .agentix-name { color: #60a5fa; }
+
+.sidebar-subtitle {
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+/* User card */
+.user-info {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px;
+  border-radius: 8px;
+  color: inherit;
+  text-decoration: none;
+  transition: background 0.15s ease;
+}
+
+.user-info:hover { background: #2b3544; }
+.user-info.active { background: #374151; }
+
+/* the card opens My profile: a small arrow says so */
+.user-go {
+  margin-left: auto;
+  padding-left: 4px;
+  color: #6b7280;
+  font-size: 18px;
+  line-height: 1;
+  transition: color 0.15s ease, transform 0.15s ease;
+}
+
+.user-info:hover .user-go,
+.user-info.active .user-go { color: #e5e7eb; }
+.user-info:hover .user-go { transform: translateX(2px); }
+
+/* space and a thin line between logo, card and links */
+.sidebar-brand { margin-bottom: 6px; }
+
+.user-info { margin-bottom: 4px; }
+
+.user-info + .nav {
+  padding-top: 14px;
+  border-top: 1px solid #374151;
+}
+
+.user-name {
+  display: block;
+  overflow: hidden;
+  color: #ffffff;
+  font-size: 15px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-avatar {
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #374151;
+  color: #f3f4f6;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.user-details { min-width: 0; }
+
+.user-details strong {
+  display: block;
+  overflow: hidden;
+  margin-top: 1px;
+  color: #9ca3af;
+  font-size: 11.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.user-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 1px;
+  color: #9ca3af;
+  font-size: 12.5px;
+}
+
+.user-dept-missing { color: #fbbf24; }
+
+/* Navigation */
+.nav {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  margin-top: 18px;
+}
+
+.nav-heading {
+  display: block;
+  margin: 0 0 6px 10px;
+  color: #6b7280;
+  font-size: 11.5px;
+  font-weight: 500;
+}
+
+.nav-heading-gap { margin-top: 16px; }
+
+.nav .nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: #d1d5db;
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.nav-icon { flex-shrink: 0; color: #9ca3af; }
+
+/* ".nav .nav-link" so these win over the old ".nav a" rules in index.css */
+.nav .nav-link:hover {
+  background: #2b3544;
+  color: #ffffff;
+}
+
+.nav .nav-link.active {
+  background: #374151;
+  color: #ffffff;
+  box-shadow: none;
+}
+
+.nav-link.active .nav-icon { color: #ffffff; }
+
+/* Log out */
+.sidebar-bottom {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid #374151;
+}
+
+.logout-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: #d1d5db;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.logout-button:hover {
+  background: rgba(239, 68, 68, 0.15);
+  color: #fca5a5;
+}
+
+.sidebar-foot {
+  padding-left: 10px;
+  color: #6b7280;
+  font-size: 11px;
+}
+
+/* Main Content - Independently Scrollable */
+.main {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 240px;
+
+  width: auto;
+  height: 100%;
+
+  overflow-y: auto;
+  overflow-x: hidden;
+
+  padding: 0;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+
+/* Scrollbar */
+.main::-webkit-scrollbar {
+  width: 7px;
+}
+
+.main::-webkit-scrollbar-track {
+  background: #f3f4f6;
+}
+
+.main::-webkit-scrollbar-thumb {
+  background: #d1d5db;
+  border-radius: 10px;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .sidebar {
+    width: 210px;
+  }
+
+  .main {
+    left: 210px;
+  }
+}
