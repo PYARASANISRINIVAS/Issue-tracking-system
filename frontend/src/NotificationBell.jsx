@@ -82,7 +82,8 @@ export default function NotificationBell() {
       }));
       markNotificationsRead([item.id]).catch(() => {});
     }
-    navigate(`/issues/${item.issue_id}`);
+    navigate(item.alert_id ? "/alerts"
+      : `/issues/${item.issue_id}${item.action === "commented" ? "?chat=1" : ""}`);
   }
 
   async function markAll() {

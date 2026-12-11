@@ -34,6 +34,7 @@ export default function Layout() {
     { label: "Report an Issue", path: "/report", icon: "plus", roles: ["employee"] },
     { label: "My Reports", path: "/my", icon: "clipboard", roles: ["employee"] },
     { label: "Analytics", path: "/analytics", icon: "chart", roles: ["agent", "manager"] },
+    { label: "Alerts", path: "/alerts", icon: "alert", roles: ["employee", "agent", "manager"] },
     { label: "Admin", path: "/admin", icon: "users", roles: ["manager"], section: "Manage" },
   ];
 

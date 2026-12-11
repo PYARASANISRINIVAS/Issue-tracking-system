@@ -1145,3 +1145,64 @@
 
 /* inside the pop-up the conversation scrolls with the pop-up, not in its own box */
 .modal-body .ai-transcript { max-height: none; overflow: visible; }
+
+/* The direct answer when the company records already settle the request. */
+.ai-answer {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  background: #f0fdf4;
+}
+.ai-answer .ai-mini-head { display: flex; align-items: center; gap: 6px; margin: 0 0 4px; color: #15803d; }
+.ai-answer-points { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 4px; }
+.ai-answer-points li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  max-width: 360px;
+  padding: 4px 0;
+  border-bottom: 1px dashed #bbf7d0;
+  font-size: 13.5px;
+  color: #166534;
+}
+.ai-answer-points li:last-child { border-bottom: 0; }
+.ai-answer-points strong { color: #14532d; }
+.ai-answer-action {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px solid #bbf7d0;
+  color: #14532d;
+  font-size: 13.5px;
+}
+.ai-answer-action svg { flex: none; margin-top: 3px; }
+
+/* AI hints fold open and closed from the header. */
+.ai-fold {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ai-fold:focus-visible { outline: 2px solid #6366f1; outline-offset: 4px; border-radius: 8px; }
+.ai-fold-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dcfce7;
+  color: #15803d;
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.ai-fold-chevron { display: inline-flex; margin-left: auto; color: #64748b; transition: transform 0.15s ease; }
+.ai-hints.is-open .ai-fold-chevron { transform: rotate(90deg); }
+.ai-hints.is-closed .ai-card-head { margin-bottom: 12px; }

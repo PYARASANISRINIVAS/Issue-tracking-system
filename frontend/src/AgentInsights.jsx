@@ -96,11 +96,6 @@ function formatCell(value, isMoney) {
 function RecordsDetails({ hints, at }) {
   return (
     <>
-      {hints.from_records?.length > 0 && (
-        <ul className="ai-points">
-          {hints.from_records.map((p) => <li key={p}>{p}</li>)}
-        </ul>
-      )}
       {(hints.records || []).map((record, k) => {
         const money = new Set(record.money || []);
         const hidden = new Set(record.private || []);
@@ -167,18 +162,26 @@ function AllCauses({ causes }) {
 function Hints({ state, department, canRoute, onRoute, onRefresh, actions }) {
   const h = state.hints;
   const misrouted = h && h.suggested_department !== department;
+  // Always starts folded; the buttons below stay visible either way.
+  const [open, setOpen] = useState(false);
+  const toggle = () => setOpen((o) => !o);
 
   return (
-    <section className="ai-card ai-hints">
+    <section className={`ai-card ai-hints ${open ? "is-open" : "is-closed"}`}>
       <header className="ai-card-head">
-        <span className="ai-card-icon glow"><Icon name="sparkles" size={15} /></span>
-        <h3>AI hints</h3>
+        <button type="button" className="ai-fold" onClick={toggle} aria-expanded={open} aria-controls="ai-hints-body">
+          <span className="ai-card-icon glow"><Icon name="sparkles" size={15} /></span>
+          <h3>AI hints</h3>
+          {!open && h?.answer_from_records?.points?.length > 0 && <span className="ai-fold-tag">Answer found</span>}
+          <span className="ai-fold-chevron"><Icon name="arrowRight" size={14} /></span>
+        </button>
         <button type="button" className="ai-refresh" onClick={onRefresh} disabled={state.loading}
           title="Make new hints" aria-label="Make new hints">
           <Icon name="refresh" size={13} /> {state.loading && h ? "Thinking…" : ""}
         </button>
       </header>
 
+      {open && (<div id="ai-hints-body">
       {state.loading && !h && (
         <div className="ai-skeleton" aria-label="Loading hints"><span /><span /><span /></div>
       )}
@@ -186,7 +189,27 @@ function Hints({ state, department, canRoute, onRoute, onRefresh, actions }) {
 
       {h && (
         <>
-          <p className="ai-summary">{h.summary}</p>
+          {h.answer_from_records?.points?.length > 0 && (
+            <div className="ai-answer">
+              <h4 className="ai-mini-head"><Icon name="checkCircle" size={13} /> From the company records</h4>
+              <ul className="ai-answer-points">
+                {h.answer_from_records.points.map((p) => {
+                  const at = p.indexOf(":");
+                  const tidy = (s) => s.replace(/(\d+)\.0\b/g, "$1");   // "4.0 days" -> "4 days"
+                  return (
+                    <li key={p}>
+                      {at > 0 ? <><span>{p.slice(0, at)}</span><strong>{tidy(p.slice(at + 1).trim())}</strong></> : <strong>{tidy(p)}</strong>}
+                    </li>
+                  );
+                })}
+              </ul>
+              {h.answer_from_records.action && (
+                <p className="ai-answer-action"><Icon name="arrowRight" size={13} /> <span><b>What to do:</b> {h.answer_from_records.action}</span></p>
+              )}
+            </div>
+          )}
+          {/* The summary would only repeat the answer from the records, so it shows only without one. */}
+          {!(h.answer_from_records?.points?.length > 0) && <p className="ai-summary">{h.summary}</p>}
 
           {misrouted && (
             <div className="ai-misrouted">
@@ -212,6 +235,7 @@ function Hints({ state, department, canRoute, onRoute, onRefresh, actions }) {
         </>
       )}
 
+      </div>)}
       <div className="ai-actions">{actions}</div>
     </section>
   );

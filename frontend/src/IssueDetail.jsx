@@ -1,6 +1,8 @@
 
 import { useEffect, useState, useCallback } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams } from "react-router-dom";
+import IssueChat from "./IssueChat";
+import Icon from "./Icons";
 import {
   getIssue,
   getActivity,
@@ -122,6 +124,14 @@ export default function IssueDetail() {
   }
 
   const isRequester = issue?.raised_by === user?.username;
+  // Chat with the other side; a "new message" notification opens it with ?chat=1.
+  const [searchParams] = useSearchParams();
+  const [chatOpen, setChatOpen] = useState(() => searchParams.get("chat") === "1");
+  const chatButton = (
+    <button type="button" className="ic-open-btn" onClick={() => setChatOpen(true)}>
+      <Icon name="chat" size={14} /> {isRequester ? `Chat with ${issue?.department} team` : `Chat with ${issue?.raised_by}`}
+    </button>
+  );
 
   async function runAction(action, successMessage = "Action completed successfully.") {
     try {
@@ -236,7 +246,7 @@ export default function IssueDetail() {
       {/* AGENT ACTIONS */}
       {role === "agent" && (
         <section className="detail-card">
-          <h2 className="detail-title">Actions</h2>
+          <div className="ic-title-row"><h2 className="detail-title">Actions</h2>{chatButton}</div>
 
           <div className="agent-action-group">
             {statusNotice && (
@@ -363,7 +373,7 @@ export default function IssueDetail() {
       {/* REQUESTER ACTIONS */}
       {isRequester && (
         <section className="detail-card requester-card">
-          <h2 className="detail-title">Actions</h2>
+          <div className="ic-title-row"><h2 className="detail-title">Actions</h2>{chatButton}</div>
 
           <div className="detail-action-buttons">
             {["Open", "Acknowledged", "Working", "Reopened"].includes(
@@ -422,6 +432,16 @@ export default function IssueDetail() {
             )}
           </div>
         </section>
+      )}
+
+      {chatOpen && (isRequester || role === "agent" || role === "manager") && (
+        <IssueChat
+          issueId={id}
+          title={isRequester ? `${issue.department} team` : `Chat with ${issue.raised_by}`}
+          subtitle={`#${issue.id} ${issue.title}`}
+          closed={["Closed", "Withdrawn"].includes(issue.status)}
+          onClose={() => setChatOpen(false)}
+        />
       )}
 
       {busy && (

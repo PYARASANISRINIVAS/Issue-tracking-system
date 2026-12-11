@@ -1,0 +1,100 @@
+/* Issue chat: a panel on the right side of the issue page. */
+
+.ic-panel {
+  position: fixed;
+  top: 76px;
+  right: 24px;
+  bottom: 24px;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 32px));
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+  box-shadow: 0 18px 50px rgba(15, 23, 42, 0.18);
+  overflow: hidden;
+  animation: ic-in 0.16s ease-out;
+}
+
+@keyframes ic-in {
+  from { opacity: 0; transform: translateX(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+.ic-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  background: #64748b;
+  color: #ffffff;
+}
+.ic-icon { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 9px; background: rgba(255, 255, 255, 0.18); }
+.ic-head-text { display: flex; flex: 1; min-width: 0; flex-direction: column; }
+.ic-head-text strong { font-size: 14.5px; }
+.ic-head-text small { color: rgba(255, 255, 255, 0.82); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ic-close { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 8px; background: transparent; color: #ffffff; cursor: pointer; }
+.ic-close:hover { background: rgba(255, 255, 255, 0.18); }
+
+.ic-body { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; padding: 14px; background: #f8fafc; }
+.ic-empty { margin: auto 0; color: #64748b; font-size: 13.5px; text-align: center; }
+
+.ic-msg { display: flex; flex-direction: column; gap: 3px; max-width: 82%; }
+.ic-msg p { margin: 0; padding: 9px 12px; border-radius: 14px; font-size: 14px; line-height: 1.4; white-space: pre-wrap; word-break: break-word; }
+.ic-msg time { color: #94a3b8; font-size: 11px; }
+.ic-msg.theirs { align-self: flex-start; }
+.ic-msg.theirs p { border: 1px solid #e2e8f0; border-bottom-left-radius: 4px; background: #ffffff; color: #0f172a; }
+.ic-msg.mine { align-self: flex-end; align-items: flex-end; }
+.ic-msg.mine p { border-bottom-right-radius: 4px; background: #334155; color: #ffffff; }
+.ic-author { color: #64748b; font-size: 11.5px; font-weight: 600; }
+
+.ic-error { display: flex; align-items: center; gap: 6px; padding: 8px 14px; background: #fef2f2; color: #b91c1c; font-size: 13px; }
+.ic-closed { margin: 0; padding: 12px 14px; border-top: 1px solid #e2e8f0; color: #64748b; font-size: 13px; text-align: center; }
+
+.ic-composer { display: flex; align-items: flex-end; gap: 8px; padding: 10px 12px; border-top: 1px solid #e2e8f0; }
+.ic-composer textarea {
+  flex: 1;
+  min-height: 40px;
+  max-height: 120px;
+  padding: 9px 11px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 14px;
+  resize: none;
+}
+.ic-composer textarea:focus { outline: 2px solid #94a3b8; outline-offset: 0; }
+.ic-composer button {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 10px;
+  background: #334155;
+  color: #ffffff;
+  cursor: pointer;
+}
+.ic-composer button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* The button that opens it, in the issue's Actions section. */
+.ic-open-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  margin-left: auto;
+  padding: 0 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #334155;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ic-open-btn:hover { background: #f1f5f9; }
+.ic-open-btn .ic-count { padding: 0 6px; border-radius: 999px; background: #e2e8f0; font-size: 11.5px; }
+.ic-title-row { display: flex; align-items: center; gap: 10px; }

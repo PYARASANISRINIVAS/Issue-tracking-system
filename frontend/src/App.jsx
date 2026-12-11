@@ -10,6 +10,7 @@ import MyReports from "./MyReports";
 import Analytics from "./Analytics";
 import Admin from "./Admin";
 import Profile from "./Profile";
+import Alerts from "./Alerts";
 
 const STAFF = ["agent", "manager"];
 
@@ -43,6 +44,7 @@ export default function App() {
           <Route path="my" element={<RequireRole roles={["employee"]}><MyReports /></RequireRole>} />
           <Route path="analytics" element={<RequireRole roles={STAFF}><Analytics /></RequireRole>} />
           <Route path="admin" element={<RequireRole roles={["manager"]}><Admin /></RequireRole>} />
+          <Route path="alerts" element={<Alerts />} />
           <Route path="profile" element={<Profile />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

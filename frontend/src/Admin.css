@@ -511,3 +511,25 @@
   .admin-form-row { flex-direction: column; }
   .admin-page .admin-search input { width: 120px; }
 }
+
+/* Agent availability: available agents get new issues automatically. */
+.admin-avail {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 28px;
+  padding: 0 10px;
+  border: 1px solid;
+  border-radius: 999px;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.admin-avail.on { border-color: #bbf7d0; background: #f0fdf4; color: #15803d; }
+.admin-avail.off { border-color: #e2e8f0; background: #f8fafc; color: #64748b; }
+.admin-avail:hover:not(:disabled) { filter: brightness(0.97); }
+.admin-avail:disabled { opacity: 0.6; cursor: not-allowed; }
+.admin-avail:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.admin-avail-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }

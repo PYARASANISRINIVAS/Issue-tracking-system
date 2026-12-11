@@ -128,6 +128,7 @@ export const updateUser   = (id, u) => req(`/users/${id}`, { method: "PUT", body
 export const resetUserPassword = (id) => req(`/users/${id}/reset-password`, { method: "POST" });
 export const getEmailStatus = () => req("/users/email-status");
 export const updateUserRole = (id, role, department = null) => req(`/users/${id}/role`, { method: "PUT", body: JSON.stringify({ role, department }) });
+export const updateUserAvailability = (id, available) => req(`/users/${id}/availability`, { method: "PUT", body: JSON.stringify({ available }) });
 export const updateUserDepartment = (id, department) => req(`/users/${id}/department`, { method: "PUT", body: JSON.stringify({ department }) });
 export const getAssignees = (issueId) => req(`/issues/${issueId}/assignees`);
 export const deleteUser   = (id) => req(`/users/${id}`, { method: "DELETE" });
@@ -144,4 +145,8 @@ export const intakeReply  = (threadId, body) => req(`/intake/${threadId}/reply`,
 export const intakeGet    = (threadId) => req(`/intake/${threadId}`);
 export const intakeChats  = () => req("/intake/chats");
 export const intakeDelete = (threadId) => req(`/intake/${threadId}`, { method: "DELETE" });
-export const acknowledgeIssue = (id) => req(`/issues/${id}/acknowledge`, { method: "POST" });
+export const acknowledgeIssue = (id) => req(`/issues/${id}/acknowledge`, { method: "POST" });// Department alerts ("Wi-Fi will not work today"): agents for their department, managers for any.
+export const getAlerts   = () => req("/alerts");
+export const createAlert = (a) => req("/alerts", { method: "POST", body: JSON.stringify(a) });
+export const updateAlert = (id, a) => req(`/alerts/${id}`, { method: "PUT", body: JSON.stringify(a) });
+export const deleteAlert = (id) => req(`/alerts/${id}`, { method: "DELETE" });

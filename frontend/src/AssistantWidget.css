@@ -3,20 +3,20 @@
 .aw-fab {
   position: fixed;
   right: 64px;
-  bottom: var(--aw-bottom, 88px);
+  bottom: var(--aw-bottom, 40px);
   z-index: 1400;
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  height: 56px;
-  min-width: 56px;
-  padding: 0 20px 0 16px;
+  height: 46px;
+  min-width: 46px;
+  padding: 0 16px 0 13px;
   border: 1px solid #475569;
   border-radius: 999px;
   background: #64748b;
   color: #ffffff;
   font: inherit;
-  font-size: 14.5px;
+  font-size: 13.5px;
   font-weight: 650;
   cursor: pointer;
   box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12), 0 1px 3px rgba(15, 23, 42, 0.08);
@@ -44,13 +44,13 @@
   50% { filter: drop-shadow(0 0 9px rgba(199, 210, 254, 1)) drop-shadow(0 0 3px rgba(165, 180, 252, 1)); }
 }
 .aw-fab:focus-visible { outline: 3px solid #94a3b8; outline-offset: 3px; }
-.aw-fab.open { justify-content: center; padding: 0; width: 56px; }
+.aw-fab.open { justify-content: center; padding: 0; width: 46px; }
 
 /* ---- panel ---- */
 .aw-panel {
   position: fixed;
   right: 64px;
-  bottom: calc(var(--aw-bottom, 88px) + 68px);
+  bottom: calc(var(--aw-bottom, 40px) + 58px);
   z-index: 1400;
   width: 410px;
   height: min(620px, calc(100vh - var(--aw-bottom, 88px) - 136px));
@@ -437,8 +437,8 @@
 .aw-empty span { margin-bottom: 10px; font-size: 13px; }
 
 @media (max-width: 560px) {
-  .aw-panel { right: 8px; left: 8px; bottom: 148px; width: auto; height: calc(100vh - 164px); }
-  .aw-fab { right: 16px; bottom: 80px; }
+  .aw-panel { right: 8px; left: 8px; bottom: 82px; width: auto; height: calc(100vh - 164px); }
+  .aw-fab { right: 16px; bottom: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

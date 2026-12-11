@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import {
   getUsers, createUser, updateUser, resetUserPassword, getEmailStatus,
-  updateUserRole, updateUserDepartment, deleteUser, getUser, getDepartments,
+  updateUserRole, updateUserDepartment, updateUserAvailability, deleteUser, getUser, getDepartments,
 } from "./api";
 import Departments from "./Departments";
 import Icon from "./Icons";
@@ -287,6 +287,13 @@ export default function Admin() {
       newRole === "agent" ? "Role updated. Now choose the department this agent works for." : "Role updated.");
   }
 
+  function handleAvailability(u) {
+    const next = !u.available;
+    run(u.id, () => updateUserAvailability(u.id, next),
+      next ? `${u.username} is available and gets new issues again.`
+        : `${u.username} is unavailable: no new issues go to them automatically.`);
+  }
+
   function handleDepartmentChange(id, newDepartment) {
     if (newDepartment) run(id, () => updateUserDepartment(id, newDepartment), "Department updated.");
   }
@@ -399,6 +406,7 @@ export default function Admin() {
                       <th>User</th>
                       <th>Role</th>
                       <th>Department</th>
+                      <th>Availability</th>
                       <th><span className="admin-sr">Actions</span></th>
                     </tr>
                   </thead>
@@ -448,6 +456,21 @@ export default function Admin() {
                               {!u.department && <option value="">Choose department</option>}
                               {departmentOptions(u.department)}
                             </select>
+                          ) : (
+                            <span className="admin-dim">—</span>
+                          )}
+                        </td>
+
+                        <td>
+                          {u.role === "agent" ? (
+                            <button type="button" role="switch" aria-checked={!!u.available}
+                              className={`admin-avail ${u.available ? "on" : "off"}`}
+                              disabled={updatingId === u.id} onClick={() => handleAvailability(u)}
+                              title={u.available ? "Gets new issues automatically. Click to mark unavailable."
+                                : "Gets no new issues automatically. Click to mark available."}>
+                              <span className="admin-avail-dot" />
+                              {u.available ? "Available" : "Unavailable"}
+                            </button>
                           ) : (
                             <span className="admin-dim">—</span>
                           )}

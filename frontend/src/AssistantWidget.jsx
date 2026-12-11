@@ -6,6 +6,7 @@ import {
 import { ago, parseDbDate } from "./dates";
 import Icon from "./Icons";
 import "./AssistantWidget.css";
+import { utcToLocal } from "./time";
 
 /* The employee's AI assistant: a floating button on every page that opens a chat panel.
    Chats are saved on the server; the history view lists them and any can be reopened.
@@ -20,6 +21,8 @@ const KINDS = {
   no_fix: { icon: "info", label: "No previous resolution", tone: "amber" },
   self_help: { icon: "bulb", label: "Things to try", tone: "amber" },
   duplicates: { icon: "users", label: "Already reported", tone: "blue" },
+  own_issue: { icon: "clipboard", label: "You already reported this", tone: "blue" },
+  alert: { icon: "alert", label: "Department alert", tone: "amber" },
   review: { icon: "clipboard", label: "Review", tone: "indigo" },
   raised: { icon: "checkCircle", label: "Issue raised", tone: "green" },
   done: { icon: "checkCircle", label: "All done", tone: "green" },
@@ -31,6 +34,9 @@ const STATUS = {
   raised: { label: "Issue raised", tone: "green" },
   solved: { label: "Solved", tone: "green" },
   me_too: { label: "Joined an issue", tone: "blue" },
+  existing: { label: "Already reported", tone: "blue" },
+  reopened: { label: "Reopened", tone: "green" },
+  alert: { label: "Covered by an alert", tone: "amber" },
   cancelled: { label: "Cancelled", tone: "grey" },
   not_an_issue: { label: "Not an issue", tone: "amber" },
 };
@@ -59,6 +65,22 @@ function BotMessage({ message }) {
           {data.steps.map((s, i) => <li key={s}><span>{i + 1}</span>{s}</li>)}
         </ol>
       )}
+      {kind === "own_issue" && (
+        <div className="aw-card">
+          <strong>#{data.issue.id} {data.issue.title}</strong>
+          <span>{data.issue.status}{data.issue.assigned_to ? ` · with ${data.issue.assigned_to}` : ""}</span>
+        </div>
+      )}
+      {kind === "alert" && (
+        <div className="aw-card">
+          <strong>{data.alert.title}</strong>
+          {data.alert.message && <span>{data.alert.message}</span>}
+          <span>
+            Posted by {data.alert.created_by}
+            {data.alert.ends_at ? ` · until ${utcToLocal(data.alert.ends_at)}` : ""}
+          </span>
+        </div>
+      )}
       {kind === "duplicates" && (
         <ul className="aw-dups">
           {data.issues.map((d) => (
@@ -72,6 +94,50 @@ function BotMessage({ message }) {
           ))}
         </ul>
       )}
+    </div>
+  );
+}
+
+/* ---------- "you already reported this" ---------- */
+function OwnIssueControls({ prompt, busy, onSend }) {
+  const id = prompt.issue.id;
+  return (
+    <div className="aw-controls">
+      <div className="aw-actions">
+        {prompt.can_reopen ? (
+          <button type="button" className="aw-btn primary" disabled={busy} onClick={() => onSend({ action: "reopen" })}>
+            Reopen #{id}
+          </button>
+        ) : (
+          <button type="button" className="aw-btn primary" disabled={busy} onClick={() => onSend({ action: "open" })}>
+            Keep my issue #{id}
+          </button>
+        )}
+        {prompt.can_reopen && (
+          <button type="button" className="aw-btn" disabled={busy} onClick={() => onSend({ action: "open" })}>
+            Leave it as is
+          </button>
+        )}
+        <button type="button" className="aw-btn" disabled={busy} onClick={() => onSend({ action: "different" })}>
+          It's a different problem
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- a department alert covers it ---------- */
+function AlertControls({ busy, onSend }) {
+  return (
+    <div className="aw-controls">
+      <div className="aw-actions">
+        <button type="button" className="aw-btn success" disabled={busy} onClick={() => onSend({ action: "explained" })}>
+          <Icon name="check" size={14} strokeWidth={2.6} /> No, that explains it
+        </button>
+        <button type="button" className="aw-btn" disabled={busy} onClick={() => onSend({ action: "raise" })}>
+          Yes, raise a ticket
+        </button>
+      </div>
     </div>
   );
 }
@@ -249,7 +315,7 @@ export default function AssistantWidget() {
       const fits = box && fab && box.right + 16 + fab.offsetWidth + 64 <= window.innerWidth;
       if (!fits || window.innerWidth <= 560) { root.style.removeProperty("--aw-bottom"); return; }
       const gap = window.innerHeight - box.bottom;
-      root.style.setProperty("--aw-bottom", `${Math.max(16, Math.round(gap) - 32)}px`);   // a little below the form's bottom
+      root.style.setProperty("--aw-bottom", `${Math.max(16, Math.round(gap) - 72)}px`);   // a little below the form's bottom
     };
     const schedule = place;
     schedule();
@@ -488,6 +554,12 @@ export default function AssistantWidget() {
                   </div>
                 )}
 
+                {prompt?.type === "own_issue" && (
+                  <OwnIssueControls prompt={prompt} busy={busy} onSend={(b) => call(() => intakeReply(threadId, b))} />
+                )}
+                {prompt?.type === "alert" && (
+                  <AlertControls busy={busy} onSend={(b) => call(() => intakeReply(threadId, b))} />
+                )}
                 {prompt?.type === "choose" && (
                   <ChooseControls prompt={prompt} busy={busy} onSend={(b) => call(() => intakeReply(threadId, b))} />
                 )}
@@ -541,7 +613,7 @@ export default function AssistantWidget() {
 
       <button type="button" className={`aw-fab ${open ? "open" : ""}`} onClick={() => setOpen((o) => !o)}
         aria-label={open ? "Close the Request Assistant" : "Open the Request Assistant"} aria-expanded={open}>
-        <Icon name={open ? "x" : "sparkles"} size={22} className={open ? "" : "aw-glow"} />
+        <Icon name={open ? "x" : "sparkles"} size={18} className={open ? "" : "aw-glow"} />
         {!open && <span className="aw-fab-label">Assistant</span>}
       </button>
     </>
