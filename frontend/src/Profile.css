@@ -210,3 +210,73 @@
     padding: 18px;
   }
 }
+
+/* ---- change password ---- */
+.pw-section { margin-top: 18px; }
+.pw-form { display: flex; flex-direction: column; gap: 14px; max-width: 640px; }
+.pw-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+
+.pw-field { display: flex; flex-direction: column; gap: 6px; }
+.pw-field > span { color: #334155; font-size: 13px; font-weight: 600; }
+
+.pw-input { position: relative; }
+.pw-input input {
+  width: 100%;
+  margin: 0;
+  padding: 10px 42px 10px 12px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  color: #0f172a;
+  font: inherit;
+  font-size: 14px;
+  outline: none;
+}
+.pw-input input:focus { border-color: #4f46e5; box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.15); }
+.pw-input button {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 7px;
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.pw-input button:hover { background: #f1f5f9; color: #0f172a; }
+.pw-input button:focus-visible { outline: 2px solid #4f46e5; }
+
+.pw-rules { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
+.pw-rules li { display: inline-flex; align-items: center; gap: 5px; color: #94a3b8; font-size: 12.5px; }
+.pw-rules li.ok { color: #15803d; }
+
+.pw-msg { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 12px; border-radius: 10px; font-size: 13px; }
+.pw-err { border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; }
+.pw-ok { border: 1px solid #bbf7d0; background: #f0fdf4; color: #166534; }
+
+.pw-actions { display: flex; }
+.pw-submit {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 40px;
+  padding: 0 18px;
+  border: 1px solid #4338ca;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #5b52f0, #4f46e5);
+  color: #ffffff;
+  font: inherit;
+  font-size: 13.5px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.pw-submit:hover:not(:disabled) { background: #4338ca; }
+.pw-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+.pw-submit:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+
+@media (max-width: 640px) { .pw-row { grid-template-columns: 1fr; } }

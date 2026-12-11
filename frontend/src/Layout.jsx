@@ -4,6 +4,8 @@ import { NavLink, Outlet, useNavigate, Navigate } from "react-router-dom";
 import { getUser, logout, refreshMe } from "./api";
 import BrandLogo from "./BrandLogo";
 import Icon from "./Icons";
+import NotificationBell from "./NotificationBell";
+import AssistantWidget from "./AssistantWidget";
 import "./Layout.css";
 
 export default function Layout() {
@@ -103,9 +105,15 @@ export default function Layout() {
       </aside>
 
       <main className="main">
+        <header className="topbar">
+          <NotificationBell />
+        </header>
         {/* Keyed by role so pages re-check access if the role changes. */}
         <Outlet key={`${role}:${user.department || ""}`} />
       </main>
+
+      {/* Employees raise issues with the assistant, from any page. */}
+      {role === "employee" && <AssistantWidget key={user.username} />}
     </div>
   );
 }

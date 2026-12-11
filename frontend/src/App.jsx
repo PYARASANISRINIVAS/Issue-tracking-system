@@ -15,7 +15,7 @@ const STAFF = ["agent", "manager"];
 
 // Where each role lands when it opens a page it isn't allowed to see.
 function homeFor(role) {
-  return role === "employee" ? "/my" : "/";
+  return role === "employee" ? "/report" : "/";
 }
 
 function Protected({ children }) {

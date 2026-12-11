@@ -260,8 +260,8 @@ export default function Analytics() {
           <button type="button" aria-pressed={tab === "people"} onClick={() => setTab("people")}>People</button>
         </div>
         <span className="an-spacer" />
-        <button type="button" className="an-refresh" onClick={load} title="Refresh" aria-label="Refresh">
-          <Icon name="refresh" size={15} />
+        <button type="button" className="an-refresh" onClick={load}>
+          <Icon name="refresh" size={15} /> Refresh
         </button>
       </header>
 

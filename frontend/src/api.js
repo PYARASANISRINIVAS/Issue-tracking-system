@@ -117,7 +117,16 @@ export const resolutionChat = (id, messages, finish = false) =>
 export const getComments  = (id) => req(`/issues/${id}/comments`);
 export const addComment   = (id, body) => req(`/issues/${id}/comments`, { method: "POST", body: JSON.stringify({ body }) });
 export const getUsers     = () => req("/users");
+export const getNotifications = () => req("/notifications");
+export const getPerson = (username) => req(`/people/${encodeURIComponent(username)}`);
+export const changePassword = (current_password, new_password) =>
+  req("/me/password", { method: "PUT", body: JSON.stringify({ current_password, new_password }) });
+export const markNotificationsRead = (ids = []) =>
+  req("/notifications/read", { method: "POST", body: JSON.stringify({ ids }) });
 export const createUser   = (u) => req("/users", { method: "POST", body: JSON.stringify(u) });
+export const updateUser   = (id, u) => req(`/users/${id}`, { method: "PUT", body: JSON.stringify(u) });
+export const resetUserPassword = (id) => req(`/users/${id}/reset-password`, { method: "POST" });
+export const getEmailStatus = () => req("/users/email-status");
 export const updateUserRole = (id, role, department = null) => req(`/users/${id}/role`, { method: "PUT", body: JSON.stringify({ role, department }) });
 export const updateUserDepartment = (id, department) => req(`/users/${id}/department`, { method: "PUT", body: JSON.stringify({ department }) });
 export const getAssignees = (issueId) => req(`/issues/${issueId}/assignees`);
@@ -132,4 +141,7 @@ export const removeDepartment = (name) => req(`/departments/${encodeURIComponent
 // Intake chatbot. Each call returns { thread_id, messages, prompt }.
 export const intakeStart  = (text) => req("/intake/start", { method: "POST", body: JSON.stringify({ text }) });
 export const intakeReply  = (threadId, body) => req(`/intake/${threadId}/reply`, { method: "POST", body: JSON.stringify(body) });
+export const intakeGet    = (threadId) => req(`/intake/${threadId}`);
+export const intakeChats  = () => req("/intake/chats");
+export const intakeDelete = (threadId) => req(`/intake/${threadId}`, { method: "DELETE" });
 export const acknowledgeIssue = (id) => req(`/issues/${id}/acknowledge`, { method: "POST" });

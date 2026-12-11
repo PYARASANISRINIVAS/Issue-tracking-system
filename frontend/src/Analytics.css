@@ -1186,3 +1186,15 @@
   .an-bar-track > span, .an-col-bar, .an-donut { animation: none; }
   .an-pickable:hover { transform: none; }
 }
+
+.an-refresh {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  width: auto;
+  padding: 0 12px;
+  color: #374151;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}

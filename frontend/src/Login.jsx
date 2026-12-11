@@ -21,6 +21,8 @@ export default function Login() {
 
     try {
       await login(username, password);
+      // Employees: the assistant opens by itself shortly after signing in.
+      sessionStorage.removeItem("assistant.autoOpened");
       navigate("/");
     } catch {
       setError("Invalid username or password. Please try again.");

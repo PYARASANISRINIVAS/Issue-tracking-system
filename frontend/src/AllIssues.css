@@ -376,3 +376,28 @@
     gap: 10px;
   }
 }
+
+/* each issue as its own rounded card, with space between (department Issues page and My Reports) */
+.all-issues-page .issues-list { gap: 10px; }
+
+.all-issues-page .issue-item {
+  padding: 14px 18px;
+  border: 1px solid #e5e7eb;
+  border-radius: 14px;
+  background: #ffffff;
+  transition: border-color 0.15s, box-shadow 0.15s, transform 0.15s;
+}
+
+.all-issues-page .issue-item:hover {
+  border-color: #c7d2fe;
+  background: #ffffff;
+  box-shadow: 0 6px 16px rgba(79, 70, 229, 0.08);
+  transform: translateY(-1px);
+}
+
+.all-issues-page .issue-item:focus-visible { outline: 2px solid #4f46e5; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .all-issues-page .issue-item:hover { transform: none; }
+}
+

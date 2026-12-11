@@ -6,7 +6,7 @@ import "./Departments.css";
 /* Admin: the departments issues can go to. Adding one makes it available
    everywhere (report form, assistant, routing, agents). Removing one stops new
    issues and routing to it; its open issues and agents stay as they are. */
-export default function Departments({ departments, loading, error: loadError, onChanged }) {
+export default function Departments({ departments, loading, error: loadError, onChanged, onRefresh }) {
   const [name, setName] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -44,9 +44,24 @@ export default function Departments({ departments, loading, error: loadError, on
   }
 
   const only = departments.length <= 1;
+  const totalOpen = departments.reduce((s, d) => s + d.open_issues, 0);
+  const share = (n) => (totalOpen ? Math.round((n / totalOpen) * 100) : 0);
 
   return (
     <section className="dept-panel">
+      <div className="dept-head">
+        <div className="admin-title">
+          <h2>Departments</h2>
+          <span className="admin-counts">
+            {departments.length} active · {departments.reduce((s, d) => s + d.agents, 0)} agents ·{" "}
+            {departments.reduce((s, d) => s + d.open_issues, 0)} open issues
+          </span>
+        </div>
+        <button type="button" className="admin-secondary admin-small" onClick={onRefresh} disabled={loading}>
+          <Icon name="refresh" size={14} /> Refresh
+        </button>
+      </div>
+
       <form className="dept-add" onSubmit={handleAdd}>
         <label htmlFor="dept-name" className="dept-sr">New department name</label>
         <input
@@ -74,12 +89,22 @@ export default function Departments({ departments, loading, error: loadError, on
       ) : (
         <ul className="dept-list">
           {departments.map((d) => (
-            <li key={d.name}>
+            <li key={d.name} className={d.agents === 0 ? "dept-no-agents" : ""}>
+              <span className="dept-initial" aria-hidden="true">{d.name.charAt(0).toUpperCase()}</span>
               <div className="dept-name">
                 <strong>{d.name}</strong>
-                <span>
-                  {d.agents} {d.agents === 1 ? "agent" : "agents"} · {d.open_issues} open{" "}
-                  {d.open_issues === 1 ? "issue" : "issues"}
+                <div className="dept-bar" title={`${share(d.open_issues)}% of all open issues`}>
+                  <span style={{ width: `${share(d.open_issues)}%` }} />
+                </div>
+              </div>
+              <div className="dept-stats">
+                {d.agents === 0 ? (
+                  <em className="dept-pill dept-warn"><Icon name="alert" size={12} /> No agents yet</em>
+                ) : (
+                  <span className="dept-pill"><Icon name="users" size={12} /> {d.agents} {d.agents === 1 ? "agent" : "agents"}</span>
+                )}
+                <span className={`dept-pill ${d.open_issues ? "dept-open" : ""}`}>
+                  <Icon name="inbox" size={12} /> {d.open_issues} open
                 </span>
               </div>
               <button
@@ -90,7 +115,7 @@ export default function Departments({ departments, loading, error: loadError, on
                 title={only ? "Keep at least one department" : `Remove ${d.name}`}
                 aria-label={`Remove ${d.name} department`}
               >
-                Remove
+                <Icon name="trash" size={16} />
               </button>
             </li>
           ))}

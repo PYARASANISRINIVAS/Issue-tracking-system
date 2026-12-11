@@ -14,10 +14,10 @@ import {
   assignIssue,
   getAssignees,
   getTaxonomy,
+  getIssueContext,
 } from "./api";
-import AgentInsights from "./AgentInsights";
+import AgentInsights, { IntakeChat } from "./AgentInsights";
 import ResolveChat from "./ResolveChat";
-import IssueHistory from "./IssueHistory";
 import IssueOverview from "./IssueOverview";
 import Modal from "./Modal";
 import "./IssueDetail.css";
@@ -39,9 +39,22 @@ export default function IssueDetail() {
   const [assignee, setAssignee] = useState("");
   const [dept, setDept] = useState("");
   const [popup, setPopup] = useState(null);   // "route"
+  const [ctx, setCtx] = useState(null);         // requester and assistant-chat details (agents, managers)
+  const [ctxError, setCtxError] = useState("");
   const closePopup = useCallback(() => setPopup(null), []);
 
   const [loading, setLoading] = useState(true);
+
+  // Requester and assistant-chat details, for agents and managers.
+  const issueId = issue?.id, issueStatus = issue?.status, issuePriority = issue?.priority;
+  useEffect(() => {
+    if (!issueId || (role !== "agent" && role !== "manager")) return;
+    let alive = true;
+    getIssueContext(issueId)
+      .then((c) => { if (alive) { setCtx(c); setCtxError(""); } })
+      .catch((e) => { if (alive) setCtxError(e.message || "Couldn't load requester details."); });
+    return () => { alive = false; };
+  }, [issueId, issueStatus, issuePriority, role]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
@@ -205,20 +218,19 @@ export default function IssueDetail() {
         activity={activity}
         role={role}
         currentUser={user?.username}
+        source={ctx?.intake ? <IntakeChat intake={ctx.intake} priority={issue.priority} /> : null}
       />
 
       {/* HISTORY, AI HINTS, COMPANY RECORDS */}
-      {role === "agent" || role === "manager" ? (
+      {(role === "agent" || role === "manager") && (
         <AgentInsights
           key={issue.id}
           issue={issue}
-          activity={activity}
-          currentUser={user?.username}
+          ctx={ctx}
+          error={ctxError}
           canRoute={role === "agent"}
           onRoute={routeTo}
         />
-      ) : (
-        <IssueHistory activity={activity} currentUser={user?.username} />
       )}
 
       {/* AGENT ACTIONS */}
@@ -241,6 +253,11 @@ export default function IssueDetail() {
             ) : currentStatus === "Resolved" ? (
               <p className="action-description">
                 Resolved. Waiting for the employee to confirm the fix, or reopen it if it isn't fixed.
+              </p>
+            ) : issue.assigned_to && issue.assigned_to !== user?.username ? (
+              <p className="action-description">
+                Assigned to <strong>{issue.assigned_to}</strong>. Only they can acknowledge, work on or
+                resolve it. You can assign it to someone else or send it to another department.
               </p>
             ) : (
               <>

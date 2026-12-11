@@ -1,8 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
-import { getIssueContext, getIssueHints } from "./api";
+import { getIssueHints } from "./api";
 import Icon from "./Icons";
 import Modal from "./Modal";
-import IssueHistory, { PastIssues } from "./IssueHistory";
+import { ChatButton, PastIssues } from "./IssueHistory";
 import { formatShort } from "./dates";
 import "./AgentInsights.css";
 
@@ -217,19 +217,26 @@ function Hints({ state, department, canRoute, onRoute, onRefresh, actions }) {
   );
 }
 
-export default function AgentInsights({ issue, activity, currentUser, canRoute, onRoute }) {
-  const [ctx, setCtx] = useState(null);
-  const [error, setError] = useState("");
-  const [popup, setPopup] = useState(null);   // "intake" | "causes" | "records" | "user"
-  const [hint, setHint] = useState({ loading: true, error: "", hints: null, at: null });
+/* "Raised with the form", or a button that opens the assistant chat that came before the issue.
+   Shown in the life cycle on the issue page. */
+export function IntakeChat({ intake, priority }) {
+  const [open, setOpen] = useState(false);
+  if (!intake) return null;
+  return (
+    <>
+      <ChatButton intake={intake} onShowChat={() => setOpen(true)} />
+      {open && (
+        <Modal title="Before raising: the assistant chat" onClose={() => setOpen(false)}>
+          <IntakeDetails intake={intake} priority={priority} />
+        </Modal>
+      )}
+    </>
+  );
+}
 
-  useEffect(() => {
-    let alive = true;
-    getIssueContext(issue.id)
-      .then((c) => { if (alive) { setCtx(c); setError(""); } })
-      .catch((e) => { if (alive) setError(e.message || "Couldn't load requester details."); });
-    return () => { alive = false; };
-  }, [issue.id, issue.status, issue.priority]);
+export default function AgentInsights({ issue, ctx, error, canRoute, onRoute }) {
+  const [popup, setPopup] = useState(null);   // "causes" | "records" | "user"
+  const [hint, setHint] = useState({ loading: true, error: "", hints: null, at: null });
 
   const fetchHints = useCallback((refresh) => getIssueHints(issue.id, refresh)
     .then((res) => setHint({ loading: false, error: "", hints: res.hints, at: res.generated_at }))
@@ -250,9 +257,6 @@ export default function AgentInsights({ issue, activity, currentUser, canRoute, 
   return (
     <>
       {error && <p className="ai-error"><Icon name="alert" size={14} /> {error}</p>}
-
-      <IssueHistory activity={activity} currentUser={currentUser} context={ctx}
-        onShowChat={() => setPopup("intake")} />
 
       <Hints state={hint} department={issue.department} canRoute={canRoute} onRoute={onRoute}
         onRefresh={refreshHints} actions={(
@@ -275,11 +279,6 @@ export default function AgentInsights({ issue, activity, currentUser, canRoute, 
           </>
         )} />
 
-      {popup === "intake" && ctx && (
-        <Modal title="Before raising: the assistant chat" onClose={close}>
-          <IntakeDetails intake={ctx.intake} priority={issue.priority} />
-        </Modal>
-      )}
       {popup === "records" && hint.hints && (
         <Modal title="Company records" onClose={close} wide><RecordsDetails hints={hint.hints} at={hint.at} /></Modal>
       )}

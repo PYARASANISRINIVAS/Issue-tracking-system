@@ -69,7 +69,7 @@ function shortLabel(item) {
   }
 }
 
-function ChatButton({ intake, onShowChat }) {
+export function ChatButton({ intake, onShowChat }) {
   if (!intake) return null;
   if (intake.via === "form") {
     return <span className="ih-source"><Icon name="form" size={15} /> Raised with the form</span>;
@@ -84,50 +84,53 @@ function ChatButton({ intake, onShowChat }) {
   );
 }
 
-function Events({ activity, currentUser, intake, onShowChat }) {
+// The stages an issue normally goes through, to show what is still to come.
+const STAGES = [
+  { status: "Working", label: "Working", icon: "wrench" },
+  { status: "Resolved", label: "Resolved", icon: "checkCircle" },
+  { status: "Closed", label: "Closed", icon: "checkCircle" },
+];
+const STAGE_ORDER = { Open: 0, Reopened: 0, Acknowledged: 1, Working: 2, Resolved: 3, Closed: 4 };
+
+/* The issue's life cycle, oldest first: every step that happened (hover for who,
+   when and any note), then the stages still to come, greyed out. */
+export function LifeCycle({ activity, status, currentUser }) {
   const items = (activity || [])
     .map((item) => ({ ...item, time: parseDbDate(item.created_at) }))
     .sort((a, b) => (a.time?.getTime() || 0) - (b.time?.getTime() || 0) || (a.id || 0) - (b.id || 0));
+  const reached = STAGE_ORDER[status] ?? 0;
+  const upcoming = status === "Withdrawn" ? [] : STAGES.filter((s) => STAGE_ORDER[s.status] > reached);
+  const lastIndex = items.length - 1;
 
   return (
-    <>
-      <div className="ih-block-head">
-        <h2 className="ih-title">History</h2>
-        <ChatButton intake={intake} onShowChat={onShowChat} />
-      </div>
-      {items.length === 0 ? (
-        <p className="ih-dim">Nothing yet.</p>
-      ) : (
-        <ol className="ih-trail" aria-label="What happened, oldest first">
-          {items.map((item, index) => {
-            const d = describe(item);
-            const who = actorName(item.actor, currentUser);
-            const title = item.action === "acknowledged" ? `${who} is affected too` : d.title;
-            const note = item.note && !d.hideNote && USEFUL_NOTE.has(item.action === "status_changed" ? item.to_status : item.action)
-              ? item.note : null;
-            return (
-              <li key={item.id || index} className={`ih-step ih-${d.tone}`} tabIndex={0}>
-                <span className="ih-step-icon"><Icon name={d.icon} size={17} /></span>
-                <span className="ih-step-label">{shortLabel(item)}</span>
-                {item.time && <span className="ih-step-time">{ago(item.time)}</span>}
-                <span className="ih-tip" role="tooltip">
-                  <strong>{title}</strong>
-                  {item.action !== "acknowledged" && <span>by {who}</span>}
-                  {item.time && <span>{formatDateTime(item.time)}</span>}
-                  {note && <em>{note}</em>}
-                </span>
-              </li>
-            );
-          })}
-        </ol>
-      )}
-    </>
-  );
-}
-export default function IssueHistory({ activity, currentUser, context, onShowChat }) {
-  return (
-    <section className="ih-card ih-card-trail" aria-label="History">
-      <Events activity={activity} currentUser={currentUser} intake={context?.intake} onShowChat={onShowChat} />
-    </section>
+    <ol className="ih-trail lc-trail" aria-label="Life cycle, oldest first">
+      {items.map((item, index) => {
+        const d = describe(item);
+        const who = actorName(item.actor, currentUser);
+        const title = item.action === "acknowledged" ? `${who} is affected too` : d.title;
+        const note = item.note && !d.hideNote && USEFUL_NOTE.has(item.action === "status_changed" ? item.to_status : item.action)
+          ? item.note : null;
+        return (
+          <li key={item.id || index} className={`ih-step ih-${d.tone} ${index === lastIndex ? "lc-now" : ""}`} tabIndex={0}>
+            <span className="ih-step-icon"><Icon name={d.icon} size={19} /></span>
+            <span className="ih-step-label">{shortLabel(item)}</span>
+            {item.time && <span className="ih-step-time">{ago(item.time)}</span>}
+            <span className="ih-tip" role="tooltip">
+              <strong>{title}</strong>
+              {item.action !== "acknowledged" && <span>by {who}</span>}
+              {item.time && <span>{formatDateTime(item.time)}</span>}
+              {note && <em>{note}</em>}
+            </span>
+          </li>
+        );
+      })}
+      {upcoming.map((s) => (
+        <li key={s.status} className="ih-step lc-todo" aria-label={`${s.label}: not yet`}>
+          <span className="ih-step-icon"><Icon name={s.icon} size={19} /></span>
+          <span className="ih-step-label">{s.label}</span>
+          <span className="ih-step-time">not yet</span>
+        </li>
+      ))}
+    </ol>
   );
 }

@@ -316,3 +316,19 @@
 .ov-flow li + li::before { top: 12px; right: calc(50% + 17px); left: calc(-50% + 17px); }
 .ov-flow-label { font-size: 11px; }
 .ov-flow-current .ov-flow-icon { box-shadow: 0 0 0 3px #e0e7ff; }
+
+/* life cycle: everything that happened, then the stages still to come */
+.ov-cycle { margin: 16px 0 4px; padding-top: 14px; border-top: 1px solid #f1f5f9; }
+.ov-cycle-foot { display: flex; justify-content: flex-end; margin-top: 14px; }
+.ov-cycle-title { margin: 0 0 16px; color: #111827; font-size: 15px; font-weight: 700; }
+.lc-trail { flex-wrap: nowrap; overflow: visible; }
+.lc-trail .ih-step { flex: 1 1 0; min-width: 0; max-width: 170px; gap: 6px; padding-left: 2px; padding-right: 2px; }
+.lc-trail .ih-step-label, .lc-trail .ih-step-time { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.lc-trail .ih-step-icon { width: 44px; height: 44px; }
+.lc-trail .ih-step + .ih-step::before { top: 23px; right: calc(50% + 26px); left: calc(-50% + 26px); height: 3px; border-radius: 2px; }
+.lc-trail .ih-step-label { font-size: 14px; }
+.lc-trail .ih-step-time { font-size: 12.5px; }
+.lc-now .ih-step-icon { box-shadow: 0 0 0 4px #e0e7ff; }
+.lc-todo .ih-step-icon { border: 1.5px dashed #cbd5e1; background: #ffffff; color: #cbd5e1; }
+.lc-todo .ih-step-label, .lc-todo .ih-step-time { color: #9ca3af; font-weight: 500; }
+.lc-todo { cursor: default; }
