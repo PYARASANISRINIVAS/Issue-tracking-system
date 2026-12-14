@@ -21,6 +21,7 @@ import {
 import AgentInsights, { IntakeChat } from "./AgentInsights";
 import ResolveChat from "./ResolveChat";
 import IssueOverview from "./IssueOverview";
+import IssueImages from "./IssueImages";
 import Modal from "./Modal";
 import "./IssueDetail.css";
 
@@ -86,7 +87,7 @@ export default function IssueDetail() {
   const [assignees, setAssignees] = useState([]);
   const issueDepartment = issue?.department;
   useEffect(() => {
-    if (role !== "agent" || !issueDepartment) return;
+    if ((role !== "agent" && role !== "manager") || !issueDepartment) return;
     let live = true;
     getAssignees(id)
       .then((names) => { if (live) setAssignees(Array.isArray(names) ? names : []); })
@@ -97,7 +98,7 @@ export default function IssueDetail() {
   // Departments an agent can send the issue to: the ones switched on right now.
   const [depts, setDepts] = useState([]);
   useEffect(() => {
-    if (role !== "agent") return;
+    if (role !== "agent" && role !== "manager") return;
     let live = true;
     getTaxonomy()
       .then((t) => { if (live) setDepts(Object.keys(t?.departments || {})); })
@@ -231,6 +232,9 @@ export default function IssueDetail() {
         source={ctx?.intake ? <IntakeChat intake={ctx.intake} priority={issue.priority} /> : null}
       />
 
+      {/* IMAGES THE EMPLOYEE SENT (if any) */}
+      <IssueImages issueId={issue.id} />
+
       {/* HISTORY, AI HINTS, COMPANY RECORDS */}
       {(role === "agent" || role === "manager") && (
         <AgentInsights
@@ -238,13 +242,13 @@ export default function IssueDetail() {
           issue={issue}
           ctx={ctx}
           error={ctxError}
-          canRoute={role === "agent"}
+          canRoute={role === "agent" || role === "manager"}
           onRoute={routeTo}
         />
       )}
 
-      {/* AGENT ACTIONS */}
-      {role === "agent" && (
+      {/* AGENT AND MANAGER ACTIONS (managers, the heads, can act on any issue) */}
+      {(role === "agent" || role === "manager") && (
         <section className="detail-card">
           <div className="ic-title-row"><h2 className="detail-title">Actions</h2>{chatButton}</div>
 
@@ -256,6 +260,13 @@ export default function IssueDetail() {
               </div>
             )}
 
+            {role === "manager" && !["Closed", "Withdrawn"].includes(currentStatus) && (
+              <p className="action-description">
+                {issue.assigned_to
+                  ? <>Assigned to <strong>{issue.assigned_to}</strong>. As a manager you can act on it, reassign it or send it to another department.</>
+                  : <>Not assigned yet. Assign it to an agent, or act on it yourself.</>}
+              </p>
+            )}
             {["Closed", "Withdrawn"].includes(currentStatus) ? (
               <p className="action-description">
                 This issue is {currentStatus.toLowerCase()}; there is nothing left to do.
@@ -264,7 +275,7 @@ export default function IssueDetail() {
               <p className="action-description">
                 Resolved. Waiting for the employee to confirm the fix, or reopen it if it isn't fixed.
               </p>
-            ) : issue.assigned_to && issue.assigned_to !== user?.username ? (
+            ) : role === "agent" && issue.assigned_to && issue.assigned_to !== user?.username ? (
               <p className="action-description">
                 Assigned to <strong>{issue.assigned_to}</strong>. Only they can acknowledge, work on or
                 resolve it. You can assign it to someone else or send it to another department.

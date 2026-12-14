@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getTaxonomy, raiseIssue } from "./api";
 import Icon from "./Icons";
+import ImagePicker from "./ImagePicker";
 import "./ReportIssue.css";
 
 /* Report an issue with a short form. The AI assistant is the floating "Request Assistant" button. */
@@ -23,6 +24,7 @@ export default function ReportIssue() {
   const [department, setDepartment] = useState("");
   const [category, setCategory] = useState("");
   const [priority, setPriority] = useState("Medium");
+  const [images, setImages] = useState([]);
   const [taxonomy, setTaxonomy] = useState(null);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState("");
@@ -45,6 +47,7 @@ export default function ReportIssue() {
       const res = await raiseIssue({
         title: title.trim(), description: description.trim(), department,
         category: category || null, priority,
+        attachment_ids: images.map((i) => i.id),
       });
       navigate(res?.id ? `/issues/${res.id}` : "/my");
     } catch (err) {
@@ -107,6 +110,11 @@ export default function ReportIssue() {
             ))}
           </div>
           <small className="rf-hint">{PRIORITY_HINT[priority]}</small>
+        </div>
+
+        <div className="rf-field">
+          <span>Photo or screenshot</span>
+          <ImagePicker value={images} onChange={setImages} disabled={saving} />
         </div>
 
         <footer className="rf-footer">

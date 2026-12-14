@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
   getTaxonomy, getUser, intakeChats, intakeDelete, intakeGet, intakeReply, intakeStart,
 } from "./api";
 import { ago, parseDbDate } from "./dates";
 import Icon from "./Icons";
+import ImagePicker from "./ImagePicker";
+import { ChatImages } from "./IssueImages";
 import "./AssistantWidget.css";
 import { utcToLocal } from "./time";
 
@@ -44,27 +46,61 @@ const STATUS = {
 
 const storeKey = () => `assistant.thread.${getUser()?.username || ""}`;
 
+/* ---------- text that appears word by word (a streaming effect) ---------- */
+function Typewriter({ text, onTick, onDone }) {
+  const words = useMemo(() => (text || "").split(/(\s+)/), [text]);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (n >= words.length) { onDone?.(); return undefined; }
+    const prev = words[n - 2] || "";
+    const pause = /[.!?:]$/.test(prev) ? 260 : /,$/.test(prev) ? 120 : 0;   // breathe after a sentence
+    const t = setTimeout(() => { setN((x) => x + 2); onTick?.(); }, 75 + pause);   // a word and its space
+    return () => clearTimeout(t);
+  }, [n, words, onDone, onTick]);
+  return <>{words.slice(0, n).join("")}<span className="aw-caret" aria-hidden="true" /></>;
+}
+
+/* ---------- shown while the assistant works on a reply ---------- */
+const THINKING = ["Thinking", "Reading your message", "Checking similar issues", "Getting a reply ready"];
+function Thinking() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const t = setInterval(() => setI((x) => Math.min(x + 1, THINKING.length - 1)), 1800);
+    return () => clearInterval(t);
+  }, []);
+  return (
+    <div className="aw-msg aw-bot aw-thinking" role="status" aria-label="Assistant is thinking">
+      <span className="aw-typing"><i /><i /><i /></span>
+      <span className="aw-thinking-text" key={i}>{THINKING[i]}…</span>
+    </div>
+  );
+}
+
 /* ---------- one assistant message ---------- */
-function BotMessage({ message }) {
+function BotMessage({ message, typing = false, onTick, onDone, hideSteps = false }) {
   const { kind, text, data } = message;
   const meta = KINDS[kind];
+  const [typed, setTyped] = useState(!typing);
+  const finish = useCallback(() => { setTyped(true); onDone?.(); }, [onDone]);
   return (
     <div className={`aw-msg aw-bot tone-${meta?.tone || "plain"}`}>
       {meta && (
         <span className="aw-kind"><Icon name={meta.icon} size={12} strokeWidth={2.4} /> {meta.label}</span>
       )}
-      <p>{text}</p>
+      <p>{typed ? text : <Typewriter text={text} onTick={onTick} onDone={finish} />}</p>
+      {typed && <>
       {kind === "understood" && (
         <div className="aw-card">
           <strong>{data.title}</strong>
           <span>{data.description}</span>
         </div>
       )}
-      {(kind === "fix" || kind === "self_help") && (
+      {(kind === "fix" || kind === "self_help") && !hideSteps && (
         <ol className="aw-steps">
           {data.steps.map((s, i) => <li key={s}><span>{i + 1}</span>{s}</li>)}
         </ol>
       )}
+      {kind === "raised" && data?.attachments?.length > 0 && <ChatImages ids={data.attachments} />}
       {kind === "own_issue" && (
         <div className="aw-card">
           <strong>#{data.issue.id} {data.issue.title}</strong>
@@ -94,6 +130,7 @@ function BotMessage({ message }) {
           ))}
         </ul>
       )}
+      </>}
     </div>
   );
 }
@@ -143,46 +180,72 @@ function AlertControls({ busy, onSend }) {
 }
 
 /* ---------- "did that help?" ---------- */
-function ChooseControls({ prompt, busy, onSend }) {
+/* Fix steps one at a time: "Worked" ends the chat as solved; "Didn't work" shows the next.
+   When none worked (or there were none), the employee raises the issue, or joins an existing one. */
+function ChooseControls({ prompt, busy, onSend, onTick }) {
+  const steps = prompt.steps;
+  const [idx, setIdx] = useState(0);
   const [tried, setTried] = useState([]);
-  const toggle = (s) => setTried((t) => (t.includes(s) ? t.filter((x) => x !== s) : [...t, s]));
   const joinable = prompt.duplicates.filter((d) => !d.yours);
+  const current = steps[idx];
+  useEffect(() => { onTick?.(); }, [idx, onTick]);
+
+  function didntWork() {
+    setTried((t) => [...t, current]);
+    setIdx((i) => i + 1);
+  }
+
   return (
     <div className="aw-controls">
-      {prompt.steps.length > 0 && (
-        <fieldset className="aw-tried">
-          <legend>Tick what you've already tried</legend>
-          {prompt.steps.map((s) => (
-            <label key={s} className={tried.includes(s) ? "on" : ""}>
-              <input type="checkbox" checked={tried.includes(s)} onChange={() => toggle(s)} disabled={busy} />
-              <span>{s}</span>
-            </label>
+      {steps.length > 0 && (
+        <ol className="aw-onestep-done">
+          {tried.map((s, i) => (
+            <li key={s}><span className="aw-x" aria-label="Didn't work">✗</span> <s>Step {i + 1}: {s}</s></li>
           ))}
-        </fieldset>
+        </ol>
       )}
+
+      {current ? (
+        <div className="aw-onestep" key={idx}>
+          <span className="aw-onestep-count">Step {idx + 1} of {steps.length}</span>
+          <p>{current}</p>
+          <div className="aw-actions">
+            <button type="button" className="aw-btn success" disabled={busy} onClick={() => onSend({ action: "solved" })}>
+              <Icon name="check" size={14} strokeWidth={2.6} /> Worked
+            </button>
+            <button type="button" className="aw-btn" disabled={busy} onClick={didntWork}>
+              <Icon name="x" size={14} strokeWidth={2.6} /> Didn't work
+            </button>
+          </div>
+        </div>
+      ) : steps.length > 0 && (
+        <p className="aw-onestep-none">None of the steps worked. Let's get someone to fix it.</p>
+      )}
+
       <div className="aw-actions">
-        {prompt.steps.length > 0 && (
-          <button type="button" className="aw-btn success" disabled={busy} onClick={() => onSend({ action: "solved" })}>
-            <Icon name="check" size={14} strokeWidth={2.6} /> That solved it
-          </button>
-        )}
         {joinable.map((d) => (
           <button key={d.id} type="button" className="aw-btn primary" disabled={busy}
             onClick={() => onSend({ action: "me_too", issue_id: d.id })}>
             <Icon name="users" size={14} /> Me too: join #{d.id}
           </button>
         ))}
-        <button type="button" className="aw-btn" disabled={busy} onClick={() => onSend({ action: "continue", tried })}>
-          Still not solved
-        </button>
+        {(!current || steps.length === 0) ? (
+          <button type="button" className="aw-btn primary" disabled={busy} onClick={() => onSend({ action: "continue", tried })}>
+            Raise an issue
+          </button>
+        ) : (
+          <button type="button" className="aw-btn ghost" disabled={busy} onClick={() => onSend({ action: "continue", tried })}>
+            Skip and raise an issue
+          </button>
+        )}
       </div>
     </div>
   );
 }
 
-/* ---------- check the issue before raising ---------- */
 function ReviewControls({ prompt, taxonomy, busy, onSend }) {
   const [draft, setDraft] = useState(prompt.draft);
+  const [images, setImages] = useState([]);
   const suggested = prompt.draft;
   const departments = Object.keys(taxonomy || { [draft.department]: {} });
   const categories = Object.keys(taxonomy?.[draft.department] || {});
@@ -193,7 +256,7 @@ function ReviewControls({ prompt, taxonomy, busy, onSend }) {
     e.preventDefault();
     const { title, description, department, category, sub_category, priority } = draft;
     onSend({ action: "submit", draft: { title: title.trim(), description: description.trim(), department,
-      category, sub_category: sub_category || null, priority } });
+      category, sub_category: sub_category || null, priority, attachment_ids: images.map((i) => i.id) } });
   }
 
   return (
@@ -245,6 +308,10 @@ function ReviewControls({ prompt, taxonomy, busy, onSend }) {
           ))}
         </div>
         <small className="aw-why"><Icon name="sparkles" size={11} /> Suggested {suggested.priority}: {suggested.priority_reason}</small>
+      </div>
+      <div className="aw-field">
+        <span>Photo or screenshot</span>
+        <ImagePicker value={images} onChange={setImages} disabled={busy} compact />
       </div>
       <div className="aw-actions">
         <button type="submit" className="aw-btn primary" disabled={busy || !draft.title.trim()}>
@@ -347,6 +414,13 @@ export default function AssistantWidget() {
   const [loadedId, setLoadedId] = useState(null);
   const endRef = useRef(null);
   const inputRef = useRef(null);
+  // Messages shown in full so far. New assistant messages type out one after another;
+  // buttons and the message box wait until they're done. A chat opened from history shows at once.
+  const [revealed, setRevealed] = useState(0);
+  const shownRef = useRef(0);
+  const scrollEnd = useCallback(() => endRef.current?.scrollIntoView({ block: "end" }), []);
+  const atRef = useRef(0);
+  const advance = useCallback(() => setRevealed(atRef.current + 1), []);
 
   const remember = (id) => {
     setThreadId(id);
@@ -354,13 +428,26 @@ export default function AssistantWidget() {
     else localStorage.removeItem(storeKey());
   };
 
-  const show = useCallback((res) => {
+  const show = useCallback((res, animate = false) => {
     // A finished chat is deleted on the server: keep it on screen in this tab only.
     remember(res.prompt?.type === "done" ? null : res.thread_id);
     setLoadedId(res.thread_id);
     setMessages(res.messages);
     setPrompt(res.prompt);
+    const keep = animate ? Math.min(shownRef.current, res.messages.length) : res.messages.length;
+    setRevealed(keep);
   }, []);
+  // The employee's own messages need no typing: skip past them.
+  let at = revealed;
+  while (at < messages.length && messages[at].role === "user") at += 1;
+  const settled = at >= messages.length;
+  useEffect(() => {
+    shownRef.current = messages.filter((m) => !m.pending).length;
+    atRef.current = at;
+  });
+  // While the employee works through the steps one by one, the list isn't shown in full too.
+  const lastStepsAt = messages.map((m) => m.kind === "fix" || m.kind === "self_help").lastIndexOf(true);
+
 
   // Once per visit (and after every sign-in): 2 seconds in, open the assistant and
   // type "Raise an issue" into the message box's placeholder.
@@ -410,7 +497,7 @@ export default function AssistantWidget() {
 
   useEffect(() => {
     if (open && view === "chat") endRef.current?.scrollIntoView({ block: "end" });
-  }, [messages, busy, prompt, open, view]);
+  }, [messages, busy, prompt, open, view, at]);
 
   async function loadChats() {
     setChatsLoading(true);
@@ -428,7 +515,7 @@ export default function AssistantWidget() {
     setError("");
     if (optimistic) setMessages((m) => [...m, { role: "user", text: optimistic, pending: true }]);
     try {
-      show(await fn());
+      show(await fn(), true);
       setText("");
       setChats(null);   // the history is out of date now
     } catch (err) {
@@ -536,13 +623,14 @@ export default function AssistantWidget() {
                   </div>
                 </div>
 
-                {messages.map((m, i) => (
+                {messages.slice(0, at + 1).map((m, i) => (
                   m.role === "user" ? (
                     <div key={i} className="aw-line me"><div className="aw-msg aw-me"><p>{m.text}</p></div></div>
                   ) : (
                     <div key={i} className="aw-line">
                       <span className="aw-avatar"><Icon name="sparkles" size={13} /></span>
-                      <BotMessage message={m} />
+                      <BotMessage message={m} typing={i === at} onTick={scrollEnd} onDone={advance}
+                        hideSteps={prompt?.type === "choose" && i === lastStepsAt} />
                     </div>
                   )
                 ))}
@@ -550,24 +638,25 @@ export default function AssistantWidget() {
                 {busy && (
                   <div className="aw-line">
                     <span className="aw-avatar"><Icon name="sparkles" size={13} /></span>
-                    <div className="aw-msg aw-bot aw-typing" aria-label="Assistant is typing"><i /><i /><i /></div>
+                    <Thinking />
                   </div>
                 )}
 
-                {prompt?.type === "own_issue" && (
+                {settled && prompt?.type === "own_issue" && (
                   <OwnIssueControls prompt={prompt} busy={busy} onSend={(b) => call(() => intakeReply(threadId, b))} />
                 )}
-                {prompt?.type === "alert" && (
+                {settled && prompt?.type === "alert" && (
                   <AlertControls busy={busy} onSend={(b) => call(() => intakeReply(threadId, b))} />
                 )}
-                {prompt?.type === "choose" && (
-                  <ChooseControls prompt={prompt} busy={busy} onSend={(b) => call(() => intakeReply(threadId, b))} />
+                {settled && prompt?.type === "choose" && (
+                  <ChooseControls key={loadedId} prompt={prompt} busy={busy} onTick={scrollEnd}
+                    onSend={(b) => call(() => intakeReply(threadId, b))} />
                 )}
-                {prompt?.type === "review" && (
+                {settled && prompt?.type === "review" && (
                   <ReviewControls key={threadId} prompt={prompt} taxonomy={taxonomy} busy={busy}
                     onSend={(b) => call(() => intakeReply(threadId, b))} />
                 )}
-                {finished && (
+                {settled && finished && (
                   <div className="aw-actions aw-finished">
                     {prompt.issue_id && (
                       <Link className="aw-btn primary" to={`/issues/${prompt.issue_id}`} onClick={() => setOpen(false)}>

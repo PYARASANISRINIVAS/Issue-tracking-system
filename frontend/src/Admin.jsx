@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import SlaAdmin from "./SlaAdmin";
 import {
   getUsers, createUser, updateUser, resetUserPassword, getEmailStatus,
   updateUserRole, updateUserDepartment, updateUserAvailability, deleteUser, getUser, getDepartments,
@@ -337,7 +338,9 @@ export default function Admin() {
         <div>
           <h1>Admin</h1>
           <p className="admin-sub">
-            {view === "users" ? "Who can sign in, and what they can do." : "Where issues are sent, and who works them."}
+            {view === "users" ? "Who can sign in, and what they can do."
+              : view === "sla" ? "How fast issues must be answered and fixed, and how well that is going."
+              : "Where issues are sent, and who works them."}
           </p>
         </div>
         <div className="admin-switch" role="group" aria-label="Show">
@@ -347,10 +350,13 @@ export default function Admin() {
           <button type="button" aria-pressed={view === "departments"} onClick={() => setView("departments")}>
             <Icon name="building" size={15} /> Departments
           </button>
+          <button type="button" aria-pressed={view === "sla"} onClick={() => setView("sla")}>
+            <Icon name="clock" size={15} /> SLA
+          </button>
         </div>
       </header>
 
-      {view === "departments" ? (
+      {view === "sla" ? <SlaAdmin /> : view === "departments" ? (
         <Departments departments={departments} loading={deptLoading} error={deptError}
           onRefresh={loadDepartments}
           onChanged={async () => { await loadDepartments(); await loadUsers(); }} />

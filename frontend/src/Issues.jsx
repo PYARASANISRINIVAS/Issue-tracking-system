@@ -1,5 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
+import SlaBadge from "./SlaBadge";
 import { Link } from "react-router-dom";
 import {
   getIssues,
@@ -286,6 +287,7 @@ export default function AllIssues() {
                   >
                     {issue.priority}
                   </span>
+                  <SlaBadge sla={issue.sla} />
                 </div>
               </div>
 

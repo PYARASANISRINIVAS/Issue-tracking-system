@@ -1,0 +1,19 @@
+.ip { display: grid; gap: 6px; }
+.ip-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.ip-thumb { position: relative; width: 64px; height: 64px; margin: 0; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden; background: #f8fafc; }
+.ip-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ip-thumb button { position: absolute; top: 3px; right: 3px; display: grid; place-items: center; width: 20px; height: 20px;
+  padding: 0; border: 0; border-radius: 50%; background: rgba(15, 23, 42, .75); color: #fff; cursor: pointer; }
+.ip-add { display: inline-flex; align-items: center; gap: 6px; height: 40px; padding: 0 12px; border: 1px dashed #94a3b8;
+  border-radius: 10px; background: #fff; color: #334155; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ip-add:hover:not(:disabled) { border-color: #4f46e5; color: #4338ca; background: #eef2ff; }
+.ip-add:disabled { opacity: .6; cursor: progress; }
+.ip-hint { color: #94a3b8; font-size: 12px; }
+.ip-err { color: #b91c1c; font-size: 12px; }
+.ip-compact .ip-thumb { width: 52px; height: 52px; }
+.ip-compact .ip-add { height: 34px; font-size: 12px; }
+.ii-thumb { width: 120px; height: 90px; padding: 0; border: 1px solid #e2e8f0; border-radius: 10px; overflow: hidden;
+  background: #f8fafc; cursor: zoom-in; }
+.ii-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ii-thumb:hover { border-color: #4f46e5; }
+.ii-full { display: block; max-width: 100%; max-height: 70vh; margin: 0 auto; border-radius: 8px; }

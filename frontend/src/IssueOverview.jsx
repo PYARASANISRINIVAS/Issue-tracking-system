@@ -1,4 +1,5 @@
 import { useState } from "react";
+import SlaBadge from "./SlaBadge";
 import Icon from "./Icons";
 import PersonCard from "./PersonCard";
 import { LifeCycle } from "./IssueHistory";
@@ -51,6 +52,7 @@ export default function IssueOverview({ issue, activity = [], currentUser, sourc
         <div className="ov-badges">
           <span className={`ov-badge ov-status-${cls(status)}`}>{status}</span>
           <span className={`ov-badge ov-priority-${cls(priority)}`}><span className="ov-dot" />{priority}</span>
+          <SlaBadge sla={issue.sla} full />
         </div>
       </div>
 

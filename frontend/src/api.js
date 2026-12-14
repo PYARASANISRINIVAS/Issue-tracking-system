@@ -150,3 +150,28 @@ export const getAlerts   = () => req("/alerts");
 export const createAlert = (a) => req("/alerts", { method: "POST", body: JSON.stringify(a) });
 export const updateAlert = (id, a) => req(`/alerts/${id}`, { method: "PUT", body: JSON.stringify(a) });
 export const deleteAlert = (id) => req(`/alerts/${id}`, { method: "DELETE" });
+
+// SLA: targets per priority (manager edits) and the met/overdue report.
+export const getSlaTargets  = () => req("/sla/targets");
+export const saveSlaTargets = (rows) => req("/sla/targets", { method: "PUT", body: JSON.stringify(rows) });
+export const getSlaReport   = (days = 30) => req(`/sla/report?days=${days}`);
+
+// Images with an issue: upload first (the file is the body), then send the ids with the issue.
+export async function uploadImage(file) {
+  const res = await fetch(API + "/uploads", {
+    method: "POST", body: file,
+    headers: { "Content-Type": file.type, Authorization: "Bearer " + getToken() },
+  });
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    throw new Error(errorMessage(body, "Could not upload the image."));
+  }
+  return res.json();
+}
+export const getIssueAttachments = (id) => req(`/issues/${id}/attachments`);
+// The image needs the sign-in header, so it is fetched and shown from a local object URL.
+export async function getAttachmentUrl(id) {
+  const res = await fetch(API + `/attachments/${id}`, { headers: { Authorization: "Bearer " + getToken() } });
+  if (!res.ok) throw new Error("Could not load the image.");
+  return URL.createObjectURL(await res.blob());
+}

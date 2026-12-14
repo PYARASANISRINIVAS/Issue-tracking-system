@@ -1,5 +1,6 @@
 
 import { useEffect, useMemo, useState } from "react";
+import SlaBadge from "./SlaBadge";
 import { Link, useLocation } from "react-router-dom";
 import { getIssues, getUser } from "./api";
 import Icon from "./Icons";
@@ -296,6 +297,7 @@ export default function AllIssues() {
                   >
                     {issue.priority}
                   </span>
+                  <SlaBadge sla={issue.sla} />
 
                   <span
                     className={`issue-status-badge status-${(issue.status || "").toLowerCase()}`}

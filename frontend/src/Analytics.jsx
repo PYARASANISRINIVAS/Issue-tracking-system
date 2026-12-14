@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { getIssues, getIssueTimings } from "./api";
+import { getIssues, getIssueTimings, getUser } from "./api";
 import { parseDbDate } from "./dates";
 import { Insights } from "./AnalyticsExtras";
 import Icon from "./Icons";
@@ -7,8 +7,22 @@ import Modal from "./Modal";
 import { Link } from "react-router-dom";
 import "./Analytics.css";
 
-/* Analytics for agents and managers: a few numbers and charts over all issues they can see.
-   Hover a bar, slice or month for its share; click it to see those issues in a pop-up. */
+/* Analytics. Managers (the heads) see the whole company: every department and every agent.
+   An agent sees "My analytics": only the issues assigned to them, plus how many are waiting
+   unassigned in their department. Hover a bar, slice or month for its share; click it to see
+   those issues in a pop-up. */
+
+const SLA_LABELS = { on_track: "On track", due_soon: "Due soon", overdue: "Overdue", met: "Met", met_late: "Missed" };
+const SLA_COLORS = { "On track": "#16a34a", "Due soon": "#f59e0b", Overdue: "#dc2626", Met: "#15803d", Missed: "#b91c1c" };
+
+/* The SLA clock that matters for an issue now: the response while nobody has acted, then the fix. */
+function slaOf(issue) {
+  const s = issue.sla;
+  if (!s) return null;
+  const running = ["on_track", "due_soon", "overdue"];
+  const c = running.includes(s.response.status) ? s.response : s.resolve;
+  return SLA_LABELS[c.status] || null;
+}
 
 const STATUS_COLORS = {
   Open: "#f59e0b",
@@ -198,7 +212,14 @@ function People({ issues }) {
 }
 
 export default function Analytics() {
-  const [issues, setIssues] = useState([]);
+  const me = getUser();
+  const isManager = me?.role === "manager";
+  const [allIssues, setIssues] = useState([]);
+  // Agents: only their own issues count. Unassigned ones in their department are shown apart.
+  const issues = useMemo(
+    () => (isManager ? allIssues : allIssues.filter((i) => i.assigned_to === me?.username)),
+    [allIssues, isManager, me?.username]);
+  const waiting = isManager ? 0 : allIssues.filter((i) => !i.assigned_to).length;
   const [timings, setTimings] = useState({});
   const [now, setNow] = useState(() => Date.now());
   const [loading, setLoading] = useState(true);
@@ -232,6 +253,12 @@ export default function Analytics() {
   const priorityCounts = useMemo(
     () => countBy(issues, "priority", "Medium", { Low: 0, Medium: 0, High: 0, Urgent: 0 }), [issues]);
   const departmentCounts = useMemo(() => countBy(issues, "department", "No department"), [issues]);
+  const slaCounts = useMemo(() => {
+    const out = {};
+    issues.forEach((i) => { const k = slaOf(i); if (k) out[k] = (out[k] || 0) + 1; });
+    return out;
+  }, [issues]);
+  const slaMet = (slaCounts.Met || 0), slaDone = slaMet + (slaCounts.Missed || 0) + (slaCounts.Overdue || 0);
 
   const total = issues.length;
   const resolved = (statusCounts.Resolved || 0) + (statusCounts.Closed || 0);
@@ -254,11 +281,19 @@ export default function Analytics() {
   return (
     <div className="an-page">
       <header className="an-head">
-        <h1>Analytics</h1>
-        <div className="an-switch" role="group" aria-label="View">
-          <button type="button" aria-pressed={tab === "overview"} onClick={() => setTab("overview")}>Overview</button>
-          <button type="button" aria-pressed={tab === "people"} onClick={() => setTab("people")}>People</button>
+        <div>
+          <h1>{isManager ? "Company analytics" : "My analytics"}</h1>
+          <p className="an-sub">
+            {isManager ? "All departments and all agents."
+              : `${me?.department || "Your department"} · the issues assigned to you.`}
+          </p>
         </div>
+        {isManager && (
+          <div className="an-switch" role="group" aria-label="View">
+            <button type="button" aria-pressed={tab === "overview"} onClick={() => setTab("overview")}>Overview</button>
+            <button type="button" aria-pressed={tab === "people"} onClick={() => setTab("people")}>People</button>
+          </div>
+        )}
         <span className="an-spacer" />
         <button type="button" className="an-refresh" onClick={load}>
           <Icon name="refresh" size={15} /> Refresh
@@ -266,15 +301,21 @@ export default function Analytics() {
       </header>
 
       <div className="an-stats">
-        <Stat label="Total issues" value={total} onPick={() => show("All issues", () => true)} />
+        <Stat label={isManager ? "Total issues" : "Assigned to me"} value={total} onPick={() => show(isManager ? "All issues" : "Assigned to me", () => true)} />
         <Stat label="Pending" value={pending}
           onPick={() => show("Pending issues", (i) => ["Open", "Acknowledged", "Working", "Reopened"].includes(i.status || "Open"))} />
         <Stat label="Resolved" value={resolved}
           onPick={() => show("Resolved issues", (i) => ["Resolved", "Closed"].includes(i.status))} />
         <Stat label="Resolved %" value={`${total ? Math.round((resolved / total) * 100) : 0}%`} />
+        <Stat label="SLA met" value={slaDone ? `${Math.round((slaMet / slaDone) * 100)}%` : "-"}
+          onPick={() => show("SLA overdue or missed", (i) => ["Overdue", "Missed"].includes(slaOf(i)))} />
+        {!isManager && (
+          <Stat label={`Waiting in ${me?.department || "queue"}`} value={waiting}
+            onPick={() => setDrill({ title: "Unassigned, waiting for an agent", issues: allIssues.filter((i) => !i.assigned_to) })} />
+        )}
       </div>
 
-      {tab === "overview" ? (
+      {tab === "overview" || !isManager ? (
         <>
           <div className="an-grid">
             <Card title="Issues per month">
@@ -283,14 +324,27 @@ export default function Analytics() {
             <Card title="By status">
               <StatusDonut data={statusCounts} onPick={(s) => show(`Status: ${s}`, (i) => (i.status || "Open") === s)} />
             </Card>
-            <Card title="By department">
-              <Bars data={departmentCounts} sort
-                onPick={(d) => show(`Department: ${d}`, (i) => (i.department || "No department") === d)} />
-            </Card>
+            {isManager ? (
+              <Card title="By department">
+                <Bars data={departmentCounts} sort
+                  onPick={(d) => show(`Department: ${d}`, (i) => (i.department || "No department") === d)} />
+              </Card>
+            ) : (
+              <Card title="SLA (deadlines)">
+                <Bars data={slaCounts} colors={SLA_COLORS}
+                  onPick={(s) => show(`SLA: ${s}`, (i) => slaOf(i) === s)} />
+              </Card>
+            )}
             <Card title="By priority">
               <Bars data={priorityCounts} colors={PRIORITY_COLORS}
                 onPick={(p) => show(`Priority: ${p}`, (i) => (i.priority || "Medium") === p)} />
             </Card>
+            {isManager && (
+              <Card title="SLA (deadlines)">
+                <Bars data={slaCounts} colors={SLA_COLORS}
+                  onPick={(s) => show(`SLA: ${s}`, (i) => slaOf(i) === s)} />
+              </Card>
+            )}
           </div>
           <Insights issues={issues} timings={timings} now={now} />
         </>

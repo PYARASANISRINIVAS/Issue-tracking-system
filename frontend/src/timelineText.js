@@ -36,6 +36,10 @@ export function describe(item) {
       return { icon: "users", tone: "amber", title: "Someone else is affected too", hideNote: true };
     case "priority_raised":
       return { icon: "flag", tone: "amber", title: `Priority raised from ${from} to ${to}` };
+    case "sla_warning":
+      return { icon: "clock", tone: "amber", title: `SLA: ${to} deadline is close` };
+    case "sla_breached":
+      return { icon: "alert", tone: "red", title: `SLA: ${to} deadline missed, escalated to managers` };
     default:
       return {
         icon: "info", tone: "purple",

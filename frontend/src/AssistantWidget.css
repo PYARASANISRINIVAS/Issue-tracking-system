@@ -450,3 +450,28 @@
 .aw-caret { display: inline-block; width: 2px; height: 1em; margin-left: 2px; vertical-align: -2px; background: #4f46e5; animation: aw-caret 0.9s steps(1) infinite; }
 @keyframes aw-caret { 50% { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .aw-caret { animation: none; } }
+
+/* Streaming effect: a blinking caret while a reply types out */
+.aw-caret { display: inline-block; width: 7px; height: 1em; margin-left: 2px; vertical-align: -2px;
+  background: currentColor; opacity: .5; animation: aw-blink .8s steps(1) infinite; }
+@keyframes aw-blink { 50% { opacity: 0; } }
+
+/* Fix steps one at a time */
+.aw-onestep { padding: 12px 14px; border: 1px solid #c7d2fe; border-radius: 12px; background: #eef2ff;
+  animation: aw-step-in .25s ease-out; }
+.aw-onestep p { margin: 4px 0 10px; color: #1e293b; font-size: 14px; line-height: 1.45; }
+.aw-onestep-count { color: #4338ca; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.aw-onestep-done { margin: 0 0 8px; padding: 0; list-style: none; display: grid; gap: 4px; }
+.aw-onestep-done li { color: #94a3b8; font-size: 13px; }
+.aw-x { color: #dc2626; font-weight: 700; }
+.aw-onestep-none { margin: 0 0 8px; color: #475569; font-size: 13px; }
+@keyframes aw-step-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* "Thinking…" while the assistant works */
+.aw-thinking { display: inline-flex; align-items: center; gap: 8px; padding: 9px 14px 9px 4px; }
+.aw-thinking .aw-typing { padding: 4px 0 4px 10px; }
+.aw-thinking-text { color: #6366f1; font-size: 13px; font-style: italic; animation: aw-step-in .3s ease-out; }
+
+/* Images shown in the chat once the issue is raised */
+.aw-chat-images { margin-top: 8px; }
+.aw-chat-images img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid #e2e8f0; }
