@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import RichText from "./RichText";
 import { getIssueHints } from "./api";
 import Icon from "./Icons";
 import Modal from "./Modal";
@@ -64,7 +65,7 @@ function IntakeDetails({ intake: it, priority }) {
               return (
                 <li key={i} className={me ? "me" : "bot"}>
                   <span className="ai-tx-who">{me ? "Employee" : KIND_LABEL[m.kind] || "Assistant"}</span>
-                  <p>{me ? m.text : botLine(m)}</p>
+                  <p>{me ? m.text : <RichText text={botLine(m)} />}</p>
                 </li>
               );
             })}

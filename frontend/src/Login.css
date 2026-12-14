@@ -102,3 +102,29 @@
   color: #b91c1c;
   font-size: 13px;
 }
+
+/* Forgot password (not active yet) and Request access */
+.login-card.wide { max-width: 520px; }
+.label-row { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 6px; }
+.label-row label { margin-bottom: 0 !important; }
+.login-link {
+  border: none; background: none; padding: 0; font: inherit; font-size: 13px;
+  color: #2563eb; cursor: pointer; text-decoration: none;
+}
+.login-link:hover { text-decoration: underline; }
+.login-link.disabled { color: #9ca3af; cursor: not-allowed; }
+.login-link.disabled:hover { text-decoration: none; }
+.login-foot { margin-top: 18px; text-align: center; font-size: 13px; color: #6b7280; }
+.request-title { font-size: 17px; font-weight: 600; margin-bottom: 4px; }
+.request-sub { font-size: 13px; color: #6b7280; margin-bottom: 18px; line-height: 1.45; }
+.input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .input-row { grid-template-columns: 1fr; gap: 0; } }
+.input-group .opt { color: #9ca3af; font-weight: 400; }
+.input-group textarea {
+  width: 100%; padding: 10px 12px; border: 1px solid #d1d5db; border-radius: 8px;
+  font-family: inherit; font-size: 14px; color: #111827; resize: vertical; outline: none;
+}
+.input-group textarea:focus { border-color: #6b7280; }
+.request-done { text-align: center; }
+.request-done h2 { font-size: 17px; margin-bottom: 8px; }
+.request-done p { font-size: 14px; color: #4b5563; margin-bottom: 18px; line-height: 1.5; }

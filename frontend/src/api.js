@@ -65,7 +65,11 @@ export async function login(username, password) {
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ username, password }),
   });
-  if (!res.ok) throw new Error("Login failed");
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({}));
+    // 403: the company's access is switched off (the message says so); otherwise a wrong password
+    throw new Error(res.status === 403 ? errorMessage(body, "Access is switched off.") : "Login failed");
+  }
   const data = await res.json();
   localStorage.setItem("token", data.token);
   localStorage.removeItem("role");
@@ -168,6 +172,33 @@ export async function uploadImage(file) {
   }
   return res.json();
 }
+export const getCommonIssues = () => req("/common-issues");
+export const closeCommonIssue = (id) => req(`/common-issues/${id}/close`, { method: "POST" });
+export const getNavCounts = () => req("/nav-counts");
+// Department assistant (agents and managers)
+export const agentBotMessage = (text, history = [], context_ids = [], from_button = false) =>
+  req("/agent-bot/message", {
+    method: "POST",
+    // tz_offset: minutes east of UTC, so "today" and "dec 12" mean the agent's own days
+    // from_button: one of the assistant's own buttons, read without an AI call
+    body: JSON.stringify({ text, history, context_ids, from_button, tz_offset: -new Date().getTimezoneOffset() }),
+  });
+export const agentBotIssue = (id) => req(`/agent-bot/issue/${id}`);
+// The agent's saved assistant chats
+export const getAgentChats   = () => req("/agent-bot/chats");
+export const getAgentChat    = (id) => req(`/agent-bot/chats/${id}`);
+export const createAgentChat = (title, data) => req("/agent-bot/chats", { method: "POST", body: JSON.stringify({ title, data }) });
+export const saveAgentChat   = (id, title, data) => req(`/agent-bot/chats/${id}`, { method: "PUT", body: JSON.stringify({ title, data }) });
+export const deleteAgentChat = (id) => req(`/agent-bot/chats/${id}`, { method: "DELETE" });
+export const agentBotRelated = (id) => req(`/agent-bot/related/${id}`);
+export const markPageSeen = (page) => req(`/seen/${page}`, { method: "POST" });
+export const getDepartmentCategories = (name) => req(`/departments/${encodeURIComponent(name)}/categories`);
+export const saveDepartmentCategories = (name, cats) =>
+  req(`/departments/${encodeURIComponent(name)}/categories`, { method: "PUT", body: JSON.stringify(cats) });
+export const getCommonRules = () => req("/common-issues/rules");
+export const saveCommonRules = (rows) => req("/common-issues/rules", { method: "PUT", body: JSON.stringify(rows) });
+export const getCommonAlertDraft = (id) => req(`/common-issues/${id}/alert-draft`);
+export const raiseCommonAlert = (id, a) => req(`/common-issues/${id}/alert`, { method: "POST", body: JSON.stringify(a) });
 export const getIssueAttachments = (id) => req(`/issues/${id}/attachments`);
 // The image needs the sign-in header, so it is fetched and shown from a local object URL.
 export async function getAttachmentUrl(id) {
@@ -175,3 +206,24 @@ export async function getAttachmentUrl(id) {
   if (!res.ok) throw new Error("Could not load the image.");
   return URL.createObjectURL(await res.blob());
 }
+
+// "Request access" on the login page: no sign-in needed; only logged for the owner.
+export async function requestAccess(data) {
+  const res = await fetch(API + "/access-requests", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  const body = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(errorMessage(body, "Couldn't send your request. Please try again."));
+  return body;
+}
+// The application owner (superadmin)
+export const getOwnerRequests = () => req("/owner/access-requests");
+export const getOwnerManagers = () => req("/owner/managers");
+export const getOwnerCompanies = () => req("/owner/companies");
+export const addOwnerCompany = (data) => req("/owner/companies", { method: "POST", body: JSON.stringify(data) });
+export const updateOwnerCompany = (id, data) => req(`/owner/companies/${id}`, { method: "PUT", body: JSON.stringify(data) });
+export const deleteOwnerCompany = (id) => req(`/owner/companies/${id}`, { method: "DELETE" });
+export const addCompanyManager = (id, data) => req(`/owner/companies/${id}/managers`, { method: "POST", body: JSON.stringify(data) });
+export const deleteOwnerManager = (id) => req(`/owner/managers/${id}`, { method: "DELETE" });

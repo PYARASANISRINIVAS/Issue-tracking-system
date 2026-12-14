@@ -23,6 +23,7 @@ export default function ReportIssue() {
   const [description, setDescription] = useState(location.state?.prefill || "");
   const [department, setDepartment] = useState("");
   const [category, setCategory] = useState("");
+  const [subCategory, setSubCategory] = useState("");
   const [priority, setPriority] = useState("Medium");
   const [images, setImages] = useState([]);
   const [taxonomy, setTaxonomy] = useState(null);
@@ -37,6 +38,7 @@ export default function ReportIssue() {
 
   const departments = taxonomy ? Object.keys(taxonomy) : [];
   const categories = department && taxonomy ? Object.keys(taxonomy[department] || {}) : [];
+  const subCategories = category && taxonomy ? taxonomy[department]?.[category] || [] : [];
 
   async function submit(e) {
     e.preventDefault();
@@ -46,12 +48,12 @@ export default function ReportIssue() {
     try {
       const res = await raiseIssue({
         title: title.trim(), description: description.trim(), department,
-        category: category || null, priority,
+        category: category || null, sub_category: subCategory || null, priority,
         attachment_ids: images.map((i) => i.id),
       });
       navigate(res?.id ? `/issues/${res.id}` : "/my");
     } catch (err) {
-      setError(err?.message || "Could not submit your issue. Please try again.");
+      setError(err?.message || "Could not submit your ticket. Please try again.");
       setSaving(false);
     }
   }
@@ -60,7 +62,7 @@ export default function ReportIssue() {
     <div className="rf-page">
       <form className="rf-card" onSubmit={submit}>
         <header className="rf-head">
-          <h1>Report an issue</h1>
+          <h1>Raise a ticket</h1>
           <p>Tell us what's wrong and we'll send it to the right team.</p>
         </header>
 
@@ -84,7 +86,7 @@ export default function ReportIssue() {
           <label className="rf-field">
             <span>Team <em>*</em></span>
             <select value={department} required
-              onChange={(e) => { setDepartment(e.target.value); setCategory(""); }}>
+              onChange={(e) => { setDepartment(e.target.value); setCategory(""); setSubCategory(""); }}>
               <option value="">Choose a team</option>
               {departments.map((d) => <option key={d} value={d}>{d}</option>)}
             </select>
@@ -92,12 +94,22 @@ export default function ReportIssue() {
           <label className="rf-field">
             <span>Category</span>
             <select value={category} disabled={!categories.length}
-              onChange={(e) => setCategory(e.target.value)}>
+              onChange={(e) => { setCategory(e.target.value); setSubCategory(""); }}>
               <option value="">{categories.length ? "Not sure" : "—"}</option>
               {categories.map((c) => <option key={c} value={c}>{c}</option>)}
             </select>
           </label>
         </div>
+
+        {subCategories.length > 0 && (
+          <label className="rf-field">
+            <span>Sub-category</span>
+            <select value={subCategory} onChange={(e) => setSubCategory(e.target.value)}>
+              <option value="">Not sure</option>
+              {subCategories.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </label>
+        )}
 
         <div className="rf-field">
           <span id="rf-priority-label">Priority</span>
@@ -119,7 +131,7 @@ export default function ReportIssue() {
 
         <footer className="rf-footer">
           <button type="submit" className="rf-submit" disabled={saving || !title.trim() || !department}>
-            {saving ? "Submitting…" : <><Icon name="send" size={15} /> Submit issue</>}
+            {saving ? "Submitting…" : <><Icon name="send" size={15} /> Submit ticket</>}
           </button>
         </footer>
       </form>

@@ -5,6 +5,7 @@ import { Insights } from "./AnalyticsExtras";
 import Icon from "./Icons";
 import Modal from "./Modal";
 import { Link } from "react-router-dom";
+import SlaReport from "./SlaReport";
 import "./Analytics.css";
 
 /* Analytics. Managers (the heads) see the whole company: every department and every agent.
@@ -34,6 +35,20 @@ const STATUS_COLORS = {
   Withdrawn: "#e5e7eb",
 };
 
+// Sub-category slices: distinct colours, the 7 biggest, the rest together as "Others".
+const SLICE_COLORS = ["#4f46e5", "#0ea5e9", "#16a34a", "#f59e0b", "#ec4899", "#8b5cf6", "#14b8a6"];
+const OTHERS = "Others";
+// Departments without sub-categories use the category, so every issue has a slice.
+const subOf = (i) => i.sub_category || i.category || "Not set";
+
+function topSlices(counts, n = 7) {
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  const out = Object.fromEntries(sorted.slice(0, n));
+  const rest = sorted.slice(n).reduce((s, [, v]) => s + v, 0);
+  if (rest) out[OTHERS] = rest;
+  return out;
+}
+
 const PRIORITY_COLORS = { Low: "#d1d5db", Medium: "#818cf8", High: "#f59e0b", Urgent: "#dc2626" };
 
 const pct = (v, total) => (total ? Math.round((v / total) * 100) : 0);
@@ -59,10 +74,10 @@ function Stat({ label, value, onPick }) {
   );
 }
 
-function Card({ title, children }) {
+function Card({ title, action, children }) {
   return (
     <section className="an-card">
-      <h3>{title}</h3>
+      {action ? <div className="an-card-head"><h3>{title}</h3>{action}</div> : <h3>{title}</h3>}
       {children}
     </section>
   );
@@ -125,8 +140,9 @@ function Timeline({ issues, onPick }) {
   );
 }
 
-function StatusDonut({ data, onPick }) {
+function StatusDonut({ data, onPick, colors = STATUS_COLORS, label = "Issues by status" }) {
   const [hover, setHover] = useState(null);
+  const colorOf = (name) => (typeof colors === "function" ? colors(name) : colors[name]) || "#9ca3af";
   const entries = Object.entries(data).filter(([, v]) => v > 0);
   const total = entries.reduce((s, [, v]) => s + v, 0);
   if (!total) return <p className="an-empty">No data yet.</p>;
@@ -134,14 +150,14 @@ function StatusDonut({ data, onPick }) {
   const gradient = entries.map(([name, v]) => {
     const from = at;
     at += (v / total) * 100;
-    const color = !hover || hover === name ? STATUS_COLORS[name] || "#9ca3af" : "#f3f4f6";
+    const color = !hover || hover === name ? colorOf(name) : "#f3f4f6";
     return `${color} ${from}% ${at}%`;
   });
   const shown = hover ? data[hover] : total;
   return (
     <div className="an-donut-row">
       <div className="an-donut" style={{ background: `conic-gradient(${gradient.join(", ")})` }}
-        role="img" aria-label="Issues by status">
+        role="img" aria-label={label}>
         <div>
           <strong>{shown}</strong>
           <span>{hover ? `${hover} · ${pct(shown, total)}%` : "issues"}</span>
@@ -152,7 +168,7 @@ function StatusDonut({ data, onPick }) {
           <li key={name}>
             <button type="button" className={hover === name ? "on" : ""} onMouseEnter={() => setHover(name)}
               onFocus={() => setHover(name)} onBlur={() => setHover(null)} onClick={() => onPick(name)}>
-              <span style={{ background: STATUS_COLORS[name] }} />{name}<strong>{v}</strong>
+              <span style={{ background: colorOf(name) }} />{name}<strong>{v}</strong>
             </button>
           </li>
         ))}
@@ -250,6 +266,16 @@ export default function Analytics() {
   useEffect(() => { load(); }, [load]);
 
   const statusCounts = useMemo(() => countBy(issues, "status", "Open"), [issues]);
+  const subCounts = useMemo(() => {
+    const all = {};
+    issues.forEach((i) => { const k = subOf(i); all[k] = (all[k] || 0) + 1; });
+    return topSlices(all);
+  }, [issues]);
+  const subColor = useMemo(() => {
+    const names = Object.keys(subCounts).filter((k) => k !== OTHERS);
+    return (name) => (name === OTHERS ? "#cbd5e1" : SLICE_COLORS[names.indexOf(name) % SLICE_COLORS.length]);
+  }, [subCounts]);
+  const [pieBy, setPieBy] = useState("status");
   const priorityCounts = useMemo(
     () => countBy(issues, "priority", "Medium", { Low: 0, Medium: 0, High: 0, Urgent: 0 }), [issues]);
   const departmentCounts = useMemo(() => countBy(issues, "department", "No department"), [issues]);
@@ -292,6 +318,7 @@ export default function Analytics() {
           <div className="an-switch" role="group" aria-label="View">
             <button type="button" aria-pressed={tab === "overview"} onClick={() => setTab("overview")}>Overview</button>
             <button type="button" aria-pressed={tab === "people"} onClick={() => setTab("people")}>People</button>
+            <button type="button" aria-pressed={tab === "sla"} onClick={() => setTab("sla")}>SLA</button>
           </div>
         )}
         <span className="an-spacer" />
@@ -321,8 +348,23 @@ export default function Analytics() {
             <Card title="Issues per month">
               <Timeline issues={issues} onPick={(m) => show(`Raised in ${m.label}`, (i) => monthKey(i) === m.key)} />
             </Card>
-            <Card title="By status">
-              <StatusDonut data={statusCounts} onPick={(s) => show(`Status: ${s}`, (i) => (i.status || "Open") === s)} />
+            <Card title={pieBy === "status" ? "By status" : "By sub-category"} action={
+              <div className="an-switch" role="tablist" aria-label="Show the pie chart by">
+                {[["status", "Status"], ["sub", "Sub-category"]].map(([k, l]) => (
+                  <button key={k} type="button" role="tab" aria-selected={pieBy === k}
+                    className={pieBy === k ? "on" : ""} onClick={() => setPieBy(k)}>{l}</button>
+                ))}
+              </div>}>
+              {pieBy === "status" ? (
+                <StatusDonut data={statusCounts} onPick={(s) => show(`Status: ${s}`, (i) => (i.status || "Open") === s)} />
+              ) : (
+                <StatusDonut key="sub" data={subCounts} colors={subColor} label="Issues by sub-category"
+                  onPick={(s) => {
+                    const top = Object.keys(subCounts).filter((k) => k !== OTHERS);
+                    show(s === OTHERS ? "Other sub-categories" : `Sub-category: ${s}`,
+                      (i) => (s === OTHERS ? !top.includes(subOf(i)) : subOf(i) === s));
+                  }} />
+              )}
             </Card>
             {isManager ? (
               <Card title="By department">
@@ -348,6 +390,8 @@ export default function Analytics() {
           </div>
           <Insights issues={issues} timings={timings} now={now} />
         </>
+      ) : tab === "sla" ? (
+        <SlaReport />
       ) : (
         <People issues={issues} />
       )}

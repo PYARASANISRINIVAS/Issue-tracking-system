@@ -11,11 +11,14 @@ import Analytics from "./Analytics";
 import Admin from "./Admin";
 import Profile from "./Profile";
 import Alerts from "./Alerts";
+import CommonIssues from "./CommonIssues";
+import Owner from "./Owner";
 
 const STAFF = ["agent", "manager"];
 
 // Where each role lands when it opens a page it isn't allowed to see.
 function homeFor(role) {
+  if (role === "superadmin") return "/owner";
   return role === "employee" ? "/report" : "/";
 }
 
@@ -45,6 +48,8 @@ export default function App() {
           <Route path="analytics" element={<RequireRole roles={STAFF}><Analytics /></RequireRole>} />
           <Route path="admin" element={<RequireRole roles={["manager"]}><Admin /></RequireRole>} />
           <Route path="alerts" element={<Alerts />} />
+          <Route path="common" element={<RequireRole roles={STAFF}><CommonIssues /></RequireRole>} />
+          <Route path="owner" element={<RequireRole roles={["superadmin"]}><Owner /></RequireRole>} />
           <Route path="profile" element={<Profile />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>

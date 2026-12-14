@@ -11,9 +11,9 @@
   height: 46px;
   min-width: 46px;
   padding: 0 16px 0 13px;
-  border: 1px solid #475569;
+  border: 1px solid #3730a3;
   border-radius: 999px;
-  background: #64748b;
+  background: #4338ca;
   color: #ffffff;
   font: inherit;
   font-size: 13.5px;
@@ -24,7 +24,7 @@
 }
 
 
-.aw-fab:hover { background: #56657a; transform: translateY(-1px); }
+.aw-fab:hover { background: #3730a3; transform: translateY(-1px); }
 
 /* closed button: a small hop every few seconds so it gets noticed; still while hovered */
 .aw-fab:not(.open) { animation: aw-hop 3s ease-in-out 1s infinite; }
@@ -43,7 +43,7 @@
   0%, 100% { filter: drop-shadow(0 0 3px rgba(199, 210, 254, 0.7)) drop-shadow(0 0 1px rgba(165, 180, 252, 0.9)); }
   50% { filter: drop-shadow(0 0 9px rgba(199, 210, 254, 1)) drop-shadow(0 0 3px rgba(165, 180, 252, 1)); }
 }
-.aw-fab:focus-visible { outline: 3px solid #94a3b8; outline-offset: 3px; }
+.aw-fab:focus-visible { outline: 3px solid #a5b4fc; outline-offset: 3px; }
 .aw-fab.open { justify-content: center; padding: 0; width: 46px; }
 
 /* ---- panel ---- */
@@ -73,8 +73,8 @@
   align-items: center;
   gap: 10px;
   padding: 14px 12px 14px 16px;
-  border-bottom: 1px solid #475569;
-  background: #64748b;
+  border-bottom: 1px solid #3730a3;
+  background: #4338ca;
   color: #ffffff;
 }
 
@@ -90,7 +90,7 @@
 
 .aw-head-text { display: flex; flex: 1; flex-direction: column; min-width: 0; }
 .aw-head-text strong { font-size: 15px; }
-.aw-head-text span { color: #e2e8f0; font-size: 12px; }
+.aw-head-text span { color: #e0e7ff; font-size: 12px; }
 
 .aw-head .aw-icon-btn { color: #f1f5f9; }
 .aw-head .aw-icon-btn:hover,
@@ -128,8 +128,8 @@
   height: 26px;
   flex-shrink: 0;
   border-radius: 8px;
-  background: #e2e8f0;
-  color: #475569;
+  background: #eef2ff;
+  color: #4338ca;
 }
 
 .aw-msg { max-width: 84%; padding: 10px 13px; font-size: 13.5px; line-height: 1.5; overflow-wrap: anywhere; }
@@ -144,8 +144,8 @@
 
 .aw-me {
   border-radius: 14px 14px 4px 14px;
-  background: #334155;
-  color: #f8fafc;
+  background: #4338ca;
+  color: #ffffff;
 }
 
 .aw-kind {
@@ -475,3 +475,19 @@
 /* Images shown in the chat once the issue is raised */
 .aw-chat-images { margin-top: 8px; }
 .aw-chat-images img { width: 72px; height: 72px; object-fit: cover; border-radius: 8px; border: 1px solid #e2e8f0; }
+
+/* ---------- the employee's own issues, alerts, start chips ---------- */
+.aw-issue .aw-latest { color: #64748b; font-size: 12px; }
+.aw-actions.aw-mini { margin-top: 6px; align-items: center; gap: 6px; }
+.aw-actions.aw-mini .aw-btn { padding: 5px 10px; font-size: 12.5px; }
+.aw-link { display: inline-flex; align-items: center; gap: 4px; color: #4338ca; font-size: 12.5px; font-weight: 600; text-decoration: none; }
+.aw-link:hover { text-decoration: underline; }
+.aw-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 2px 0 8px 34px; }
+.aw-chip { border: 1px solid #c7d2fe; background: #eef2ff; color: #3730a3; border-radius: 999px; padding: 5px 11px; font-size: 12.5px; cursor: pointer; }
+.aw-chip:hover { background: #e0e7ff; }
+.aw-me-rows { margin: 8px 0 0; gap: 4px; }
+.aw-me-rows div { display: grid; grid-template-columns: 92px 1fr; gap: 8px; font-size: 12.5px; }
+.aw-me-rows dt { color: #64748b; }
+.aw-me-rows dd { margin: 0; color: #0f172a; font-weight: 500; overflow-wrap: anywhere; }
+.rt-li { display: inline-block; padding-left: 2px; }
+.rt-code { padding: 0 4px; border-radius: 4px; background: #eef2ff; font-size: 0.92em; }

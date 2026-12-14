@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { addDepartment, removeDepartment } from "./api";
 import Icon from "./Icons";
+import CategoryEditor from "./CategoryEditor";
 import "./Departments.css";
 
 /* Admin: the departments issues can go to. Adding one makes it available
@@ -11,6 +12,7 @@ export default function Departments({ departments, loading, error: loadError, on
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [editing, setEditing] = useState(null);   // department whose categories are open
 
   async function run(action) {
     setBusy(true);
@@ -107,6 +109,10 @@ export default function Departments({ departments, loading, error: loadError, on
                   <Icon name="inbox" size={12} /> {d.open_issues} open
                 </span>
               </div>
+              <button type="button" className="admin-secondary admin-small" onClick={() => setEditing(d.name)} disabled={busy}
+                aria-label={`Edit ${d.name} categories`}>
+                <Icon name="layers" size={14} /> Categories ({d.categories})
+              </button>
               <button
                 type="button"
                 className="dept-remove"
@@ -120,6 +126,11 @@ export default function Departments({ departments, loading, error: loadError, on
             </li>
           ))}
         </ul>
+      )}
+
+      {editing && (
+        <CategoryEditor department={editing} onClose={() => setEditing(null)}
+          onSaved={async (msg) => { setEditing(null); setError(""); setNotice(msg); await onChanged(); }} />
       )}
     </section>
   );

@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import SlaAdmin from "./SlaAdmin";
+import CommonRulesAdmin from "./CommonRulesAdmin";
 import {
   getUsers, createUser, updateUser, resetUserPassword, getEmailStatus,
   updateUserRole, updateUserDepartment, updateUserAvailability, deleteUser, getUser, getDepartments,
@@ -17,7 +18,7 @@ const avatarTone = (name) => AVATAR_TONES[[...name].reduce((s, c) => s + c.charC
 const MOBILE_PATTERN = "\\s*\\+?[0-9][0-9 \\-]{5,20}[0-9]\\s*";
 
 /* The new password, shown once, and whether it was emailed. */
-function PasswordResult({ result, onDone, onAnother }) {
+export function PasswordResult({ result, onDone, onAnother }) {
   const [copied, setCopied] = useState(false);
   async function copy() {
     try {
@@ -339,7 +340,8 @@ export default function Admin() {
           <h1>Admin</h1>
           <p className="admin-sub">
             {view === "users" ? "Who can sign in, and what they can do."
-              : view === "sla" ? "How fast issues must be answered and fixed, and how well that is going."
+              : view === "sla" ? "How fast issues must be answered and fixed. How well that is going is in Analytics."
+              : view === "common" ? "When the same problem reported by many people becomes a common issue."
               : "Where issues are sent, and who works them."}
           </p>
         </div>
@@ -353,10 +355,13 @@ export default function Admin() {
           <button type="button" aria-pressed={view === "sla"} onClick={() => setView("sla")}>
             <Icon name="clock" size={15} /> SLA
           </button>
+          <button type="button" aria-pressed={view === "common"} onClick={() => setView("common")}>
+            <Icon name="layers" size={15} /> Common issues
+          </button>
         </div>
       </header>
 
-      {view === "sla" ? <SlaAdmin /> : view === "departments" ? (
+      {view === "sla" ? <SlaAdmin /> : view === "common" ? <CommonRulesAdmin /> : view === "departments" ? (
         <Departments departments={departments} loading={deptLoading} error={deptError}
           onRefresh={loadDepartments}
           onChanged={async () => { await loadDepartments(); await loadUsers(); }} />

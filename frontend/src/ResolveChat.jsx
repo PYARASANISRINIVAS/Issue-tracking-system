@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import RichText from "./RichText";
 import { resolutionChat } from "./api";
 import Icon from "./Icons";
 import "./ResolveChat.css";
@@ -188,7 +189,7 @@ export default function ResolveChat({ issueId, busy, onResolve, onCancel }) {
 
       <div className="rc-log">
         {messages.map((m, i) => (
-          <div key={i} className={`rc-msg rc-${m.role}`}>{m.text}</div>
+          <div key={i} className={`rc-msg rc-${m.role}`}>{m.role === "assistant" ? <RichText text={m.text} /> : m.text}</div>
         ))}
         {thinking && (
           <div className="rc-msg rc-assistant rc-typing"><i /><i /><i /></div>

@@ -34,3 +34,8 @@
 .sla-actions button:disabled { opacity: 0.5; cursor: not-allowed; }
 .sla-ok { color: #15803d; font-size: 13px; }
 .sla-err { color: #b91c1c; font-size: 13px; }
+
+/* Analytics > SLA */
+.sla-report { display: grid; gap: 16px; }
+.sla-card-head h3 { margin: 0 0 4px; }
+.sla-card-head .sla-note { margin: 0 0 12px; }

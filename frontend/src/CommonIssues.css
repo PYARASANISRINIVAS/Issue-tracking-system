@@ -1,0 +1,61 @@
+.ci-sub { margin: 4px 0 0; color: #64748b; font-size: 14px; max-width: 640px; }
+.ci-error { color: #b91c1c; }
+.ci-h { margin: 22px 0 10px; font-size: 15px; color: #334155; }
+.ci-empty { display: flex; align-items: center; gap: 10px; padding: 20px; border: 1px dashed #cbd5e1;
+  border-radius: 14px; color: #475569; background: #fff; }
+.ci-empty svg { color: #16a34a; }
+.ci-card { margin-bottom: 14px; padding: 18px 20px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; }
+.ci-card.on { border-color: #fecaca; box-shadow: 0 1px 0 rgba(220, 38, 38, .05); }
+.ci-card.off { opacity: .8; }
+.ci-head { display: flex; align-items: center; gap: 12px; }
+.ci-icon { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: #fee2e2; color: #b91c1c; }
+.ci-card.off .ci-icon { background: #f1f5f9; color: #64748b; }
+.ci-title { display: grid; flex: 1; }
+.ci-title strong { font-size: 16px; color: #0f172a; }
+.ci-title span { font-size: 13px; color: #64748b; }
+.ci-badge { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; }
+.ci-badge.on { background: #fee2e2; color: #b91c1c; }
+.ci-badge.off { background: #f1f5f9; color: #475569; }
+.ci-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin: 14px 0 8px; }
+.ci-stats div { display: grid; padding: 10px 12px; border-radius: 10px; background: #f8fafc; }
+.ci-stats b { font-size: 18px; color: #0f172a; }
+.ci-stats span { font-size: 12px; color: #64748b; }
+.ci-time { margin: 0 0 10px; font-size: 12px; color: #94a3b8; }
+.ci-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.ci-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; padding: 8px 10px;
+  border-radius: 8px; background: #f8fafc; font-size: 13px; }
+.ci-list a { color: #4338ca; font-weight: 600; text-decoration: none; }
+.ci-list a:hover { text-decoration: underline; }
+.ci-list span { color: #64748b; }
+.ci-hidden { margin: 8px 0 0; font-size: 12px; color: #64748b; }
+
+.ci-notice { padding: 10px 14px; border-radius: 10px; background: #ecfdf5; color: #065f46; font-size: 14px; }
+.ci-btn { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border: 0; border-radius: 9px;
+  background: #4f46e5; color: #fff; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ci-btn:hover:not(:disabled) { background: #4338ca; }
+.ci-btn:disabled { opacity: .6; cursor: default; }
+.ci-btn.ghost { background: #f1f5f9; color: #334155; }
+.ci-alerted { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 600; color: #15803d; text-decoration: none; }
+.ci-form { display: grid; gap: 12px; }
+.ci-form label { display: grid; gap: 5px; font-size: 13px; font-weight: 600; color: #334155; }
+.ci-form input, .ci-form textarea { padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 9px; font: inherit; font-weight: 400; }
+.ci-form input:disabled { background: #f8fafc; color: #64748b; }
+.ci-who { display: flex; align-items: center; gap: 6px; margin: 0; font-size: 13px; color: #475569; }
+.ci-form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+
+/* Open / Closed / All and department */
+.ci-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 6px 0 4px; }
+.ci-tabs { display: inline-flex; padding: 3px; border-radius: 10px; background: #e2e8f0; }
+.ci-tabs button { display: inline-flex; align-items: center; gap: 6px; padding: 6px 14px; border: 0; border-radius: 8px;
+  background: transparent; color: #475569; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.ci-tabs button span { min-width: 18px; padding: 0 6px; border-radius: 999px; background: #cbd5e1; color: #334155;
+  font-size: 11px; line-height: 18px; text-align: center; }
+.ci-tabs button.on { background: #fff; color: #4338ca; box-shadow: 0 1px 2px rgba(15, 23, 42, .12); }
+.ci-tabs button.on span { background: #e0e7ff; color: #4338ca; }
+.ci-filters select { height: 36px; padding: 0 10px; border: 1px solid #cbd5e1; border-radius: 9px;
+  background: #fff; font: inherit; font-size: 13px; }
+.ci-none { padding: 16px; border: 1px dashed #cbd5e1; border-radius: 12px; background: #fff; color: #64748b; font-size: 14px; }
+.ci-page .ci-filters select { width: auto; flex: 0 0 auto; margin: 0; }
+.ci-dept { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: #475569; }
+.ci-page .ci-dept select { min-width: 170px; }
+.ci-page .ci-dept select:disabled { background: #f8fafc; color: #64748b; }

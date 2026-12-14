@@ -80,14 +80,14 @@ export default function MyReports() {
     <div className="all-issues-page my-reports-minimal">
       <div className="issues-page-header">
         <div>
-          <h1>My Reports</h1>
+          <h1>My Tickets</h1>
         </div>
         <div className="my-reports-head-actions">
           <button className="issues-refresh-btn" onClick={loadReports} disabled={loading}>
             {loading ? "Refreshing…" : "Refresh"}
           </button>
           <Link to="/report" className="my-reports-new">
-            <Icon name="plus" size={15} strokeWidth={2.4} /> Report an issue
+            <Icon name="plus" size={15} strokeWidth={2.4} /> Raise a ticket
           </Link>
         </div>
       </div>
@@ -144,11 +144,11 @@ export default function MyReports() {
         </div>
 
         <div className="issues-count">
-          {filtered.length} {filtered.length === 1 ? "report" : "reports"}
+          {filtered.length} {filtered.length === 1 ? "ticket" : "tickets"}
         </div>
 
         {loading && issues.length === 0 ? (
-          <div className="issues-empty"><h3>Loading your reports…</h3></div>
+          <div className="issues-empty"><h3>Loading your tickets…</h3></div>
         ) : error ? (
           <div className="issues-empty">
             <h3>Something went wrong</h3>
@@ -157,10 +157,10 @@ export default function MyReports() {
           </div>
         ) : filtered.length === 0 ? (
           <div className="issues-empty">
-            <h3>{issues.length === 0 ? "No reports yet" : "No matching reports"}</h3>
-            <p>{issues.length === 0 ? "Report a problem and it will show up here." : "Try changing your search or filters."}</p>
+            <h3>{issues.length === 0 ? "No tickets yet" : "No matching tickets"}</h3>
+            <p>{issues.length === 0 ? "Raise a ticket and it will show up here." : "Try changing your search or filters."}</p>
             {issues.length === 0
-              ? <Link to="/report" className="my-reports-new">Report an issue</Link>
+              ? <Link to="/report" className="my-reports-new">Raise a ticket</Link>
               : <button onClick={resetFilters}>Clear filters</button>}
           </div>
         ) : (

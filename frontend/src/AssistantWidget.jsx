@@ -6,6 +6,7 @@ import {
 import { ago, parseDbDate } from "./dates";
 import Icon from "./Icons";
 import ImagePicker from "./ImagePicker";
+import RichText from "./RichText";
 import { ChatImages } from "./IssueImages";
 import "./AssistantWidget.css";
 import { utcToLocal } from "./time";
@@ -22,21 +23,65 @@ const KINDS = {
   fix: { icon: "wrench", label: "Known fix", tone: "green" },
   no_fix: { icon: "info", label: "No previous resolution", tone: "amber" },
   self_help: { icon: "bulb", label: "Things to try", tone: "amber" },
-  duplicates: { icon: "users", label: "Already reported", tone: "blue" },
-  own_issue: { icon: "clipboard", label: "You already reported this", tone: "blue" },
+  duplicates: { icon: "users", label: "Already raised", tone: "blue" },
+  own_issue: { icon: "clipboard", label: "You already raised this", tone: "blue" },
   alert: { icon: "alert", label: "Department alert", tone: "amber" },
   review: { icon: "clipboard", label: "Review", tone: "indigo" },
-  raised: { icon: "checkCircle", label: "Issue raised", tone: "green" },
+  raised: { icon: "checkCircle", label: "Ticket raised", tone: "green" },
   done: { icon: "checkCircle", label: "All done", tone: "green" },
   not_an_issue: { icon: "info", label: "Not a workplace issue", tone: "amber" },
+  status: { icon: "clipboard", label: "Your issues", tone: "blue" },
+  confirm_action: { icon: "help", label: "Please confirm", tone: "indigo" },
+  alerts: { icon: "alert", label: "Active alerts", tone: "amber" },
+  pick_action: { icon: "clipboard", label: "Your issues", tone: "blue" },
+  me: { icon: "user", label: "About you", tone: "indigo" },
 };
+
+const START_CHIPS = ["Any update on my issues?", "Is anything down right now?"];
+
+/* One of the employee's own issues, with what's happening on it. */
+const PICK_LABEL = { confirm: "It's fixed", reopen: "Reopen", withdraw: "Withdraw", add_info: "Add it here" };
+
+function IssueFacts({ f, active, busy, onAct, onClose, pick = null, info = "" }) {
+  const late = f.overdue ? " · past its target time" : f.due_in ? ` · expected ${f.due_in}` : "";
+  return (
+    <div className="aw-card aw-issue">
+      <strong>#{f.id} {f.title}</strong>
+      <span>
+        {f.status}{f.assigned_to ? ` · with ${f.assigned_to}` : f.status === "Open" ? " · waiting to be picked up" : ""}
+        {["Open", "Acknowledged", "Working", "Reopened"].includes(f.status) ? late : ""}
+      </span>
+      {f.latest && <span className="aw-latest">Latest: {f.latest}</span>}
+      {f.resolution_note && <span className="aw-latest">Fix: {f.resolution_note}</span>}
+      <div className="aw-actions aw-mini">
+        {active && pick && (
+          <button type="button" className="aw-btn primary" disabled={busy}
+            onClick={() => onAct({ do: pick, issue_id: f.id, info })}>
+            {PICK_LABEL[pick]} #{f.id}
+          </button>
+        )}
+        {active && !pick && f.status === "Resolved" && <>
+          <button type="button" className="aw-btn success" disabled={busy} onClick={() => onAct({ do: "confirm", issue_id: f.id })}>
+            <Icon name="check" size={13} strokeWidth={2.6} /> It's fixed
+          </button>
+          <button type="button" className="aw-btn" disabled={busy} onClick={() => onAct({ do: "reopen", issue_id: f.id })}>
+            Not fixed, reopen
+          </button>
+        </>}
+        <Link className="aw-link" to={`/issues/${f.id}`} onClick={onClose}>Open #{f.id} <Icon name="arrowRight" size={12} /></Link>
+      </div>
+    </div>
+  );
+}
+
+const CONFIRM_LABEL = { confirm: "Yes, close it", reopen: "Yes, reopen it", withdraw: "Yes, withdraw it", add_info: "Yes, add it" };
 
 const STATUS = {
   open: { label: "In progress", tone: "indigo" },
-  raised: { label: "Issue raised", tone: "green" },
+  raised: { label: "Ticket raised", tone: "green" },
   solved: { label: "Solved", tone: "green" },
   me_too: { label: "Joined an issue", tone: "blue" },
-  existing: { label: "Already reported", tone: "blue" },
+  existing: { label: "Already raised", tone: "blue" },
   reopened: { label: "Reopened", tone: "green" },
   alert: { label: "Covered by an alert", tone: "amber" },
   cancelled: { label: "Cancelled", tone: "grey" },
@@ -57,11 +102,11 @@ function Typewriter({ text, onTick, onDone }) {
     const t = setTimeout(() => { setN((x) => x + 2); onTick?.(); }, 75 + pause);   // a word and its space
     return () => clearTimeout(t);
   }, [n, words, onDone, onTick]);
-  return <>{words.slice(0, n).join("")}<span className="aw-caret" aria-hidden="true" /></>;
+  return <><RichText text={words.slice(0, n).join("")} /><span className="aw-caret" aria-hidden="true" /></>;
 }
 
 /* ---------- shown while the assistant works on a reply ---------- */
-const THINKING = ["Thinking", "Reading your message", "Checking similar issues", "Getting a reply ready"];
+const THINKING = ["Thinking", "Reading your message", "Checking your issues", "Getting a reply ready"];
 function Thinking() {
   const [i, setI] = useState(0);
   useEffect(() => {
@@ -77,7 +122,7 @@ function Thinking() {
 }
 
 /* ---------- one assistant message ---------- */
-function BotMessage({ message, typing = false, onTick, onDone, hideSteps = false }) {
+function BotMessage({ message, typing = false, onTick, onDone, hideSteps = false, active = false, busy = false, onAct, onClose }) {
   const { kind, text, data } = message;
   const meta = KINDS[kind];
   const [typed, setTyped] = useState(!typing);
@@ -87,7 +132,7 @@ function BotMessage({ message, typing = false, onTick, onDone, hideSteps = false
       {meta && (
         <span className="aw-kind"><Icon name={meta.icon} size={12} strokeWidth={2.4} /> {meta.label}</span>
       )}
-      <p>{typed ? text : <Typewriter text={text} onTick={onTick} onDone={finish} />}</p>
+      <p>{typed ? <RichText text={text} /> : <Typewriter text={text} onTick={onTick} onDone={finish} />}</p>
       {typed && <>
       {kind === "understood" && (
         <div className="aw-card">
@@ -101,6 +146,47 @@ function BotMessage({ message, typing = false, onTick, onDone, hideSteps = false
         </ol>
       )}
       {kind === "raised" && data?.attachments?.length > 0 && <ChatImages ids={data.attachments} />}
+      {(kind === "raised" || kind === "done") && data?.issue_id && (
+        <div className="aw-actions aw-mini">
+          <Link className="aw-link" to={`/issues/${data.issue_id}`} onClick={onClose}>
+            View issue #{data.issue_id} <Icon name="arrowRight" size={12} />
+          </Link>
+        </div>
+      )}
+      {kind === "status" && data.issues.map((f) => (
+        <IssueFacts key={f.id} f={f} active={active} busy={busy} onAct={onAct} onClose={onClose} />
+      ))}
+      {kind === "pick_action" && data.issues.map((f) => (
+        <IssueFacts key={f.id} f={f} active={active} busy={busy} onAct={onAct} onClose={onClose}
+          pick={data.action} info={data.info} />
+      ))}
+      {kind === "confirm_action" && <>
+        <IssueFacts f={data.issue} active={false} onClose={onClose} />
+        {data.info && <div className="aw-card"><span>“{data.info}”</span></div>}
+        {active && (
+          <div className="aw-actions aw-mini">
+            <button type="button" className={`aw-btn ${data.action === "withdraw" ? "" : "primary"}`} disabled={busy}
+              onClick={() => onAct({ do: data.action, issue_id: data.issue.id, info: data.info })}>
+              {CONFIRM_LABEL[data.action]}
+            </button>
+            <button type="button" className="aw-btn ghost" disabled={busy} onClick={() => onAct({ do: "keep" })}>No</button>
+          </div>
+        )}
+      </>}
+      {kind === "me" && data?.rows?.length > 0 && (
+        <dl className="aw-card aw-me-rows">
+          {data.rows.map((r) => (
+            <div key={r.label}><dt>{r.label}</dt><dd>{r.value}</dd></div>
+          ))}
+        </dl>
+      )}
+      {kind === "alerts" && data.alerts.map((x) => (
+        <div className="aw-card" key={x.id}>
+          <strong>{x.title}</strong>
+          {x.message && <span>{x.message}</span>}
+          <span>{x.department}{x.ends_at ? ` · until ${utcToLocal(x.ends_at)}` : ""}</span>
+        </div>
+      ))}
       {kind === "own_issue" && (
         <div className="aw-card">
           <strong>#{data.issue.id} {data.issue.title}</strong>
@@ -116,19 +202,6 @@ function BotMessage({ message, typing = false, onTick, onDone, hideSteps = false
             {data.alert.ends_at ? ` · until ${utcToLocal(data.alert.ends_at)}` : ""}
           </span>
         </div>
-      )}
-      {kind === "duplicates" && (
-        <ul className="aw-dups">
-          {data.issues.map((d) => (
-            <li key={d.id}>
-              <span className="aw-dup-id">#{d.id}</span>
-              <div>
-                <strong>{d.title}</strong>
-                <small>{d.status} · {d.affected} {d.affected === 1 ? "person" : "people"} affected{d.yours ? " · yours" : ""}</small>
-              </div>
-            </li>
-          ))}
-        </ul>
       )}
       </>}
     </div>
@@ -181,12 +254,11 @@ function AlertControls({ busy, onSend }) {
 
 /* ---------- "did that help?" ---------- */
 /* Fix steps one at a time: "Worked" ends the chat as solved; "Didn't work" shows the next.
-   When none worked (or there were none), the employee raises the issue, or joins an existing one. */
+   When none worked (or there were none), the employee raises the issue. */
 function ChooseControls({ prompt, busy, onSend, onTick }) {
   const steps = prompt.steps;
   const [idx, setIdx] = useState(0);
   const [tried, setTried] = useState([]);
-  const joinable = prompt.duplicates.filter((d) => !d.yours);
   const current = steps[idx];
   useEffect(() => { onTick?.(); }, [idx, onTick]);
 
@@ -223,19 +295,13 @@ function ChooseControls({ prompt, busy, onSend, onTick }) {
       )}
 
       <div className="aw-actions">
-        {joinable.map((d) => (
-          <button key={d.id} type="button" className="aw-btn primary" disabled={busy}
-            onClick={() => onSend({ action: "me_too", issue_id: d.id })}>
-            <Icon name="users" size={14} /> Me too: join #{d.id}
-          </button>
-        ))}
         {(!current || steps.length === 0) ? (
           <button type="button" className="aw-btn primary" disabled={busy} onClick={() => onSend({ action: "continue", tried })}>
-            Raise an issue
+            Raise a ticket
           </button>
         ) : (
           <button type="button" className="aw-btn ghost" disabled={busy} onClick={() => onSend({ action: "continue", tried })}>
-            Skip and raise an issue
+            Skip and raise a ticket
           </button>
         )}
       </div>
@@ -315,7 +381,7 @@ function ReviewControls({ prompt, taxonomy, busy, onSend }) {
       </div>
       <div className="aw-actions">
         <button type="submit" className="aw-btn primary" disabled={busy || !draft.title.trim()}>
-          <Icon name="send" size={14} /> Raise issue
+          <Icon name="send" size={14} /> Raise ticket
         </button>
         <button type="button" className="aw-btn ghost" disabled={busy} onClick={() => onSend({ action: "cancel" })}>
           Cancel
@@ -459,7 +525,7 @@ export default function AssistantWidget() {
       setOpen(true);
       setView("chat");
       setTyped("");
-      const line = "Raise an issue…";
+      const line = "Raise a ticket…";
       for (let i = 1; i <= line.length; i++) timers.push(setTimeout(() => setTyped(line.slice(0, i)), 300 + i * 70));
       timers.push(setTimeout(() => setTyped(null), 300 + (line.length + 1) * 70));
     }, 2000));
@@ -532,9 +598,9 @@ export default function AssistantWidget() {
   const finished = prompt?.type === "done" && !notAnIssue;
   const askingText = freshStart || prompt?.type === "question";
 
-  function send(e) {
+  function send(e, chip) {
     e?.preventDefault();
-    const value = text.trim();
+    const value = (chip ?? text).trim();
     if (!value || busy) return;
     if (freshStart) {
       setMessages(notAnIssue ? messages : []);
@@ -619,9 +685,16 @@ export default function AssistantWidget() {
                 <div className="aw-line">
                   <span className="aw-avatar"><Icon name="sparkles" size={13} /></span>
                   <div className="aw-msg aw-bot">
-                    <p>Hi {getUser()?.username}! What is the issue?</p>
+                    <p>Hi {getUser()?.username}! Tell me what's wrong to raise a ticket, or ask me about one you've raised.</p>
                   </div>
                 </div>
+                {messages.length === 0 && !busy && (
+                  <div className="aw-chips">
+                    {START_CHIPS.map((c) => (
+                      <button key={c} type="button" className="aw-chip" onClick={() => send(null, c)}>{c}</button>
+                    ))}
+                  </div>
+                )}
 
                 {messages.slice(0, at + 1).map((m, i) => (
                   m.role === "user" ? (
@@ -630,7 +703,9 @@ export default function AssistantWidget() {
                     <div key={i} className="aw-line">
                       <span className="aw-avatar"><Icon name="sparkles" size={13} /></span>
                       <BotMessage message={m} typing={i === at} onTick={scrollEnd} onDone={advance}
-                        hideSteps={prompt?.type === "choose" && i === lastStepsAt} />
+                        hideSteps={prompt?.type === "choose" && i === lastStepsAt}
+                        active={settled && prompt?.type === "question" && i === messages.length - 1} busy={busy}
+                        onAct={(b) => call(() => intakeReply(threadId, b))} onClose={() => setOpen(false)} />
                     </div>
                   )
                 ))}
@@ -680,7 +755,7 @@ export default function AssistantWidget() {
                 <form className="aw-composer" onSubmit={send}>
                   <textarea ref={inputRef} rows={1} value={text} disabled={busy}
                     maxLength={freshStart ? 3000 : 2000}
-                    placeholder={freshStart ? (typed ?? "Raise an issue…") : "Type your message…"}
+                    placeholder={freshStart ? (typed ?? "Raise a ticket…") : "Type your message…"}
                     aria-label={freshStart ? "Describe your problem" : "Your answer"}
                     onChange={(e) => setText(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) send(e); }} />
