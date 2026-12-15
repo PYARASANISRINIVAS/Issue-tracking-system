@@ -71,6 +71,7 @@ function UserDialog({ editing, departments, mailReady, onClose, onSaved }) {
     username: editing?.username || "",
     email: editing?.email || "",
     mobile: editing?.mobile || "",
+    teams_upn: editing?.teams_upn || "",
     role: editing?.role || "employee",
     department: editing?.department || "",
   }));
@@ -87,13 +88,15 @@ function UserDialog({ editing, departments, mailReady, onClose, onSaved }) {
       if (!isEdit) {
         const res = await createUser({
           username: form.username.trim(), email: form.email.trim(), mobile: form.mobile.trim(),
-          role: form.role, department: form.role === "agent" ? form.department : null,
+          teams_upn: form.teams_upn.trim() || null, role: form.role, department: form.role === "agent" ? form.department : null,
         });
         setResult({ ...res, kind: "created" });
         await onSaved(`User ${res.username} created.`);
         return;
       }
-      await updateUser(editing.id, { email: form.email.trim(), mobile: form.mobile.trim() });
+      await updateUser(editing.id, {
+        email: form.email.trim(), mobile: form.mobile.trim(), teams_upn: form.teams_upn.trim() || null,
+      });
       if (form.role !== editing.role) await updateUserRole(editing.id, form.role);
       if (form.role === "agent" && form.department && form.department !== editing.department) {
         await updateUserDepartment(editing.id, form.department);
@@ -124,7 +127,7 @@ function UserDialog({ editing, departments, mailReady, onClose, onSaved }) {
 
   function another() {
     setResult(null);
-    setForm({ username: "", email: "", mobile: "", role: "employee", department: "" });
+    setForm({ username: "", email: "", mobile: "", teams_upn: "", role: "employee", department: "" });
   }
 
   const title = result ? (result.kind === "reset" ? "Password reset" : "User created")
@@ -160,6 +163,17 @@ function UserDialog({ editing, departments, mailReady, onClose, onSaved }) {
                 required />
             </label>
           </div>
+
+          <label className="admin-field">
+            <span>Teams account <em className="admin-optional">(optional)</em></span>
+            <input type="email" placeholder="Their Microsoft Teams sign-in, e.g. name@company.com"
+              value={form.teams_upn} onChange={set("teams_upn")} maxLength={254} />
+            <small className="admin-field-hint">
+              {isEdit && editing.teams_linked && form.teams_upn.trim().toLowerCase() === (editing.teams_upn || "")
+                ? "Linked: they're already using the Teams bot."
+                : "They can chat with the ticket bot in Teams once this is saved."}
+            </small>
+          </label>
 
           <div className="admin-form-row">
             <label className="admin-field">
@@ -439,6 +453,11 @@ export default function Admin() {
                                   <>
                                     {u.email && <span><Icon name="mail" size={12} /> {u.email}</span>}
                                     {u.mobile && <span><Icon name="phone" size={12} /> {u.mobile}</span>}
+                                    {u.teams_upn && (
+                                      <span title={u.teams_linked ? `Teams: ${u.teams_upn} (linked)` : `Teams: ${u.teams_upn} (not used yet)`}>
+                                        Teams{u.teams_linked ? " ✓" : ""}
+                                      </span>
+                                    )}
                                   </>
                                 ) : (
                                   <span className="admin-missing">No contact details</span>

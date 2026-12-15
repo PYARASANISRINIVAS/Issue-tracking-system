@@ -534,3 +534,7 @@
 .admin-avail:disabled { opacity: 0.6; cursor: not-allowed; }
 .admin-avail:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .admin-avail-dot { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
+
+/* Teams account field */
+.admin-field .admin-optional { font-style: normal; font-weight: 400; color: #9ca3af; }
+.admin-field .admin-field-hint { font-size: 12px; color: #6b7280; }

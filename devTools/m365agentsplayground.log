@@ -1,0 +1,24 @@
+log Listening on 127.0.0.1:56150
+log Microsoft 365 Agents Playground is being launched for you to debug the app: http://localhost:56150
+debug started web socket client
+debug started web socket client
+log Waiting for connection of endpoint: http://localhost:8000/api/teams/messages
+log waiting for 1 resources: http://localhost:8000/api/teams/messages
+log wait-on(22252) complete
+log Events recording disabled.
+debug stopping web socket client
+debug stopping web socket client
+debug started web socket client
+debug started web socket client
+log Waiting for connection of endpoint: http://localhost:8000/api/teams/messages
+log waiting for 1 resources: http://localhost:8000/api/teams/messages
+log wait-on(22252) complete
+log Events recording disabled.
+debug stopping web socket client
+debug stopping web socket client
+debug started web socket client
+debug started web socket client
+log Waiting for connection of endpoint: http://localhost:8000/api/teams/messages
+log waiting for 1 resources: http://localhost:8000/api/teams/messages
+log wait-on(22252) complete
+log Events recording disabled.

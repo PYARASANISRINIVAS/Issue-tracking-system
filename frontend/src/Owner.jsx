@@ -167,6 +167,9 @@ export default function Owner() {
                         {c.users} user{c.users !== 1 ? "s" : ""} · {c.open_issues} open of {c.issues} issue{c.issues !== 1 ? "s" : ""}
                         {" · "}since {formatDateTime(c.created_at)}
                       </p>
+                      <p className="muted">
+                        Microsoft Teams: {c.teams_tenant_id ? <>connected (tenant <code>{c.teams_tenant_id}</code>)</> : "not connected"}
+                      </p>
                     </div>
                     <span className={`owner-status ${c.active ? "done" : "off"}`}>{c.active ? "Active" : "Switched off"}</span>
                   </header>
@@ -188,6 +191,14 @@ export default function Owner() {
                   </ul>
                   <div className="owner-actions">
                     <button type="button" disabled={busy} onClick={() => newManager(c)}><Icon name="plus" size={14} /> Add manager</button>
+                    <button type="button" disabled={busy} onClick={() => {
+                      const value = window.prompt(
+                        `Microsoft 365 tenant ID for ${c.name}\n\nOnly people from this Microsoft organisation can use the Teams bot `
+                        + "for this company. Leave empty to disconnect.", c.teams_tenant_id || "");
+                      if (value !== null) act(() => updateOwnerCompany(c.id, { teams_tenant_id: value.trim() || null }));
+                    }}>
+                      {c.teams_tenant_id ? "Change Teams tenant" : "Connect Teams"}
+                    </button>
                     <button type="button" disabled={busy} onClick={() => act(() => updateOwnerCompany(c.id, { active: !c.active }),
                       c.active ? `Switch ${c.name} off?\n\nNobody in this company can sign in until you switch it on again. Nothing is deleted.` : null)}>
                       {c.active ? "Switch off" : "Switch on"}

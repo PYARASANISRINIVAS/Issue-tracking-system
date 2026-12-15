@@ -51,3 +51,4 @@
 .owner-status.off { background: #f3f4f6; color: #6b7280; }
 .owner-target { display: flex; flex-direction: column; gap: 5px; max-width: 320px; margin-bottom: 12px; font-size: 13px; font-weight: 500; color: #374151; }
 .owner-target select { height: 36px; padding: 0 8px; border: 1px solid #d1d5db; border-radius: 8px; font: inherit; font-size: 14px; font-weight: 400; }
+.owner-company code { font-size: 11px; background: #f3f4f6; padding: 1px 4px; border-radius: 4px; }

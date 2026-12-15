@@ -1,0 +1,71 @@
+# Settings for the Microsoft 365 Agents Playground (the local Teams simulator).
+# It pretends to be Teams on this computer: no Microsoft account, nothing leaves this PC.
+# Start it from THIS folder (see README.md). All IDs and names below are made up.
+#
+# To chat as one of your app's users:
+#   - tenantId           -> Super admin > company card > "Connect Teams": paste this tenant ID
+#   - userPrincipleName  -> Manager > Users > edit the user > "Teams account": put this address
+version: "0.1.2"
+tenantId: 7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f
+bot:
+  id: 00000000-0000-0000-0000-00000000000011
+  name: Ticket Assistant
+currentUser:
+  id: user-id-0
+  name: Teams Test User
+  userPrincipleName: teams.test@example.com
+  aadObjectId: 5b6c7d8e-9f0a-4b1c-8d2e-3f4a5b6c7d8e
+  givenName: Teams
+  surname: Test
+  email: teams.test@example.com
+# Other people the simulator knows about (it requires at least 5; the bot doesn't use them).
+users:
+  - id: user-id-1
+    name: Sample Colleague 1
+    userPrincipleName: colleague1@example.com
+    aadObjectId: 6c7d8e9f-0a1b-4c2d-9e3f-4a5b6c7d8e01
+    givenName: Sample
+    surname: Colleague1
+    email: colleague1@example.com
+  - id: user-id-2
+    name: Sample Colleague 2
+    userPrincipleName: colleague2@example.com
+    aadObjectId: 6c7d8e9f-0a1b-4c2d-9e3f-4a5b6c7d8e02
+    givenName: Sample
+    surname: Colleague2
+    email: colleague2@example.com
+  - id: user-id-3
+    name: Sample Colleague 3
+    userPrincipleName: colleague3@example.com
+    aadObjectId: 6c7d8e9f-0a1b-4c2d-9e3f-4a5b6c7d8e03
+    givenName: Sample
+    surname: Colleague3
+    email: colleague3@example.com
+  - id: user-id-4
+    name: Sample Colleague 4
+    userPrincipleName: colleague4@example.com
+    aadObjectId: 6c7d8e9f-0a1b-4c2d-9e3f-4a5b6c7d8e04
+    givenName: Sample
+    surname: Colleague4
+    email: colleague4@example.com
+  - id: user-id-5
+    name: Sample Colleague 5
+    userPrincipleName: colleague5@example.com
+    aadObjectId: 6c7d8e9f-0a1b-4c2d-9e3f-4a5b6c7d8e05
+    givenName: Sample
+    surname: Colleague5
+    email: colleague5@example.com
+# The 1:1 chat with the bot (the only kind the bot answers in), plus the group chat and team the
+# simulator requires in this file; the bot refuses to work in those.
+personalChat:
+  id: personal-chat-teams-test
+groupChat:
+  id: group-chat-teams-test
+  name: Group Chat
+team:
+  id: team-id
+  name: My Team
+  aadGroupId: 00000000-0000-0000-0000-000000000031
+  channels:
+    - id: channel-announcements-id
+      name: Announcements
