@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import RichText from "./RichText";
 import { resolutionChat } from "./api";
 import Icon from "./Icons";
+import MicButton from "./MicButton";
 import "./ResolveChat.css";
 
 /* The agent explains how they fixed the issue: the assistant asks a few
@@ -87,14 +88,17 @@ export default function ResolveChat({ issueId, busy, onResolve, onCancel }) {
           <Icon name="alert" size={15} />
           The assistant is unavailable right now. Write the resolution note yourself.
         </div>
-        <textarea
-          className="rc-note"
-          rows={5}
-          maxLength={2000}
-          placeholder="What was the cause, what did you do, and what should the employee know?"
-          value={note}
-          onChange={(e) => setNote(e.target.value)}
-        />
+        <span className="mic-field">
+          <textarea
+            className="rc-note"
+            rows={5}
+            maxLength={2000}
+            placeholder="What was the cause, what did you do, and what should the employee know?"
+            value={note}
+            onChange={(e) => setNote(e.target.value)}
+          />
+          <MicButton className="in-field" value={note} onChange={setNote} maxLength={2000} disabled={busy} />
+        </span>
         <div className="rc-actions">
           <button type="button" className="rc-ghost" onClick={onCancel} disabled={busy}>Cancel</button>
           <button type="button" className="rc-primary" disabled={busy || !note.trim()}
@@ -151,8 +155,11 @@ export default function ResolveChat({ issueId, busy, onResolve, onCancel }) {
               )}
             </span>
             {editing ? (
-              <textarea className="rc-note" rows={5} maxLength={2000}
-                        value={note} onChange={(e) => setNote(e.target.value)} />
+              <span className="mic-field">
+                <textarea className="rc-note" rows={5} maxLength={2000}
+                          value={note} onChange={(e) => setNote(e.target.value)} />
+                <MicButton className="in-field" value={note} onChange={setNote} maxLength={2000} disabled={busy} />
+              </span>
             ) : (
               <p className="rc-note-text">{note}</p>
             )}
@@ -211,6 +218,7 @@ export default function ResolveChat({ issueId, busy, onResolve, onCancel }) {
             if (e.key === "Enter" && !e.shiftKey) send(e);
           }}
         />
+        <MicButton value={input} onChange={setInput} disabled={thinking} maxLength={2000} />
         <button type="submit" className="rc-send" disabled={thinking || !input.trim()} aria-label="Send">
           <Icon name="send" size={16} />
         </button>

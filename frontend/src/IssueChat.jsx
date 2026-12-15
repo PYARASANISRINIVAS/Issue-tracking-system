@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { getComments, addComment, getUser } from "./api";
 import Icon from "./Icons";
+import MicButton from "./MicButton";
 import { utcToLocal } from "./time";
 import "./IssueChat.css";
 
@@ -113,6 +114,7 @@ export default function IssueChat({ issueId, title, subtitle, closed, onClose })
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) send(e); }}
             disabled={sending}
           />
+          <MicButton value={text} onChange={setText} disabled={sending} maxLength={5000} />
           <button type="submit" disabled={sending || !text.trim()} aria-label="Send message">
             <Icon name="send" size={16} />
           </button>

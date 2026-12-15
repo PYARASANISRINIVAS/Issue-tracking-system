@@ -5,6 +5,7 @@ import {
 } from "./api";
 import { ago, parseDbDate } from "./dates";
 import Icon from "./Icons";
+import MicButton from "./MicButton";
 import ImagePicker from "./ImagePicker";
 import RichText from "./RichText";
 import { ChatImages } from "./IssueImages";
@@ -335,7 +336,11 @@ function ReviewControls({ prompt, taxonomy, busy, onSend }) {
         <input value={draft.title} maxLength={200} required disabled={busy} onChange={set("title")} />
       </label>
       <label className="aw-field"><span>Description</span>
-        <textarea rows={3} value={draft.description} maxLength={5000} disabled={busy} onChange={set("description")} />
+        <span className="mic-field">
+          <textarea rows={3} value={draft.description} maxLength={5000} disabled={busy} onChange={set("description")} />
+          <MicButton className="in-field" value={draft.description} maxLength={5000} disabled={busy}
+            onChange={(t) => setDraft((d) => ({ ...d, description: t }))} />
+        </span>
       </label>
       <div className="aw-row">
         <label className="aw-field"><span>Department</span>
@@ -759,6 +764,7 @@ export default function AssistantWidget() {
                     aria-label={freshStart ? "Describe your problem" : "Your answer"}
                     onChange={(e) => setText(e.target.value)}
                     onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) send(e); }} />
+                  <MicButton value={text} onChange={setText} disabled={busy} maxLength={freshStart ? 3000 : 2000} />
                   <button type="submit" className="aw-send" aria-label="Send" title="Send (Enter)"
                     disabled={busy || !text.trim()}>
                     <Icon name="send" size={16} />

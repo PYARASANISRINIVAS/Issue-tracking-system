@@ -1,0 +1,27 @@
+/* Mic button for speech typing, shared by every chat box. */
+.mic-wrap { position: relative; display: inline-flex; flex-shrink: 0; align-self: flex-end; }
+.mic-wrap.in-field { position: absolute; right: 6px; bottom: 6px; }
+.mic-wrap button.mic-btn {
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0; margin: 0;
+  border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #475569; cursor: pointer;
+  box-shadow: none; transition: background .15s, color .15s, border-color .15s;
+}
+.mic-wrap.in-field button.mic-btn { width: 30px; height: 30px; border-radius: 8px; }
+.mic-wrap button.mic-btn:hover:not(:disabled) { border-color: #6366f1; color: #4338ca; }
+.mic-wrap button.mic-btn:disabled { opacity: .45; cursor: not-allowed; }
+.mic-wrap button.mic-btn.on {
+  background: #dc2626; border-color: #dc2626; color: #fff; animation: mic-pulse 1.4s ease-out infinite;
+}
+@keyframes mic-pulse {
+  0% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .45); }
+  100% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+}
+.mic-error {
+  position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 20; width: max-content; max-width: 240px;
+  padding: 6px 9px; border-radius: 8px; background: #1e293b; color: #fff; font-size: 12px; line-height: 1.35;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, .2);
+}
+@media (prefers-reduced-motion: reduce) { .mic-wrap button.mic-btn.on { animation: none; } }
+/* A note box with the mic inside its bottom-right corner. */
+.mic-field { position: relative; display: block; }
+.mic-field > textarea { width: 100%; box-sizing: border-box; padding-right: 44px !important; }

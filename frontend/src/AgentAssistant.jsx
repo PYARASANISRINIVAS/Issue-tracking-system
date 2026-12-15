@@ -7,6 +7,7 @@ import {
   getAgentChats, getAgentChat, createAgentChat, saveAgentChat, deleteAgentChat,
 } from "./api";
 import Icon from "./Icons";
+import MicButton from "./MicButton";
 import { formatDateTime } from "./dates";
 import "./AgentAssistant.css";
 
@@ -564,6 +565,7 @@ export default function AgentAssistant() {
           <input ref={inputRef} value={input} onChange={(e) => setInput(e.target.value)} maxLength={500}
             placeholder={resolving ? "Type your answer…" : me?.role === "manager"
               ? "Ask about the team, a person, the SLA or any issue" : "Ask about your issues, e.g. show my open issues"} disabled={busy} />
+          <MicButton value={input} onChange={setInput} disabled={busy} maxLength={500} />
           <button type="submit" disabled={busy || !input.trim()} aria-label="Send"><Icon name="send" size={15} /></button>
         </form>
         </div>
@@ -599,8 +601,12 @@ function Message({ m, idx, busy, onChip, onOpen, onPatch, onAction, onWalk, onRe
         <div className="ab-card">
           <IssueTable issues={m.issues} onOpen={onOpen} picked={m.picked} onToggle={locked ? null : toggle} />
           {m.kind === "action" && m.action === "close" && !m.done && (
-            <textarea className="ab-note small" placeholder="Reason for closing (optional)" value={m.note}
-              onChange={(e) => onPatch(idx, { note: e.target.value })} maxLength={2000} />
+            <span className="mic-field">
+              <textarea className="ab-note small" placeholder="Reason for closing (optional)" value={m.note}
+                onChange={(e) => onPatch(idx, { note: e.target.value })} maxLength={2000} />
+              <MicButton className="in-field" value={m.note} maxLength={2000} disabled={locked}
+                onChange={(t) => onPatch(idx, { note: t })} />
+            </span>
           )}
           {!m.done ? (
             <div className="ab-actions">
@@ -623,8 +629,12 @@ function Message({ m, idx, busy, onChip, onOpen, onPatch, onAction, onWalk, onRe
 
       {m.kind === "note" && (
         <div className="ab-card">
-          <textarea className="ab-note" value={m.note} disabled={!!m.done} maxLength={2000}
-            onChange={(e) => onPatch(idx, { note: e.target.value })} placeholder="- What caused it&#10;- What was done" />
+          <span className="mic-field">
+            <textarea className="ab-note" value={m.note} disabled={!!m.done} maxLength={2000}
+              onChange={(e) => onPatch(idx, { note: e.target.value })} placeholder="- What caused it&#10;- What was done" />
+            {!m.done && <MicButton className="in-field" value={m.note} maxLength={2000} disabled={locked}
+              onChange={(t) => onPatch(idx, { note: t })} />}
+          </span>
           {!m.done ? (
             <div className="ab-actions">
               <button type="button" className="primary" disabled={locked || !m.note.trim()}
