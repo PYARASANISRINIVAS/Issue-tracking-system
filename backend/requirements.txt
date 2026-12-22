@@ -1,0 +1,10 @@
+fastapi
+uvicorn[standard]
+pyjwt
+python-dotenv
+
+passlib[bcrypt]
+
+# Intake chatbot (openai/gpt-oss-120b on Groq)
+langgraph==1.3.0
+langchain-groq==1.2.1

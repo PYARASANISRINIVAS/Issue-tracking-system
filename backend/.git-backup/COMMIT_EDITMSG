@@ -1,0 +1,10 @@
+Teams bot, notifications and assistants backend
+
+- Teams 1:1 bot (simulator / local mode): account linking by Teams sign-in,
+  employee ticket intake with an editable draft card, department assistant
+  for agents and managers with action buttons that use the web app's rules
+- Bell notifications copied into linked Teams chats (notify.py unchanged)
+- Department data tools for the staff assistant, read-only DB access
+- Companies, alerts, SLA, email notifications and other backend modules
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
