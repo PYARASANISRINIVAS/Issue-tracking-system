@@ -1,24 +1,20 @@
+debug Telemetry: agents-playground-cli/cliStart {"cleanProperties":{"isExec":"false"}}
+
 log Listening on 127.0.0.1:56150
 log Microsoft 365 Agents Playground is being launched for you to debug the app: http://localhost:56150
 debug started web socket client
 debug started web socket client
 log Waiting for connection of endpoint: http://localhost:8000/api/teams/messages
 log waiting for 1 resources: http://localhost:8000/api/teams/messages
-log wait-on(22252) complete
+log wait-on(13348) complete
 log Events recording disabled.
+debug Telemetry: agents-playground-server/eventsRecording {"cleanProperties":{"enabled":"false"}}
+
+debug Telemetry: agents-playground-server/getConfig {"cleanProperties":{"internalConfig":"{\"locale\":\"en-IN\",\"localTimezone\":\"Asia/Calcutta\",\"channelId\":\"msteams\",\"debugConfig\":{\"eventsRecordingEnabled\":false}}"}}
+
+debug Telemetry: agents-playground-server/sendActivity {"cleanProperties":{"activityType":"installationUpdate","conversationId":"58587ecb-acb2-4f49-8454-9cc3060ff1c1","headers":"{\"x-ms-agents-playground\":\"true\"}"}}
+
+debug Telemetry: agents-playground-server/sendActivity {"cleanProperties":{"activityType":"conversationUpdate","conversationId":"58587ecb-acb2-4f49-8454-9cc3060ff1c1","headers":"{\"x-ms-agents-playground\":\"true\"}"}}
+
 debug stopping web socket client
 debug stopping web socket client
-debug started web socket client
-debug started web socket client
-log Waiting for connection of endpoint: http://localhost:8000/api/teams/messages
-log waiting for 1 resources: http://localhost:8000/api/teams/messages
-log wait-on(22252) complete
-log Events recording disabled.
-debug stopping web socket client
-debug stopping web socket client
-debug started web socket client
-debug started web socket client
-log Waiting for connection of endpoint: http://localhost:8000/api/teams/messages
-log waiting for 1 resources: http://localhost:8000/api/teams/messages
-log wait-on(22252) complete
-log Events recording disabled.

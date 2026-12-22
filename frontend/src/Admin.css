@@ -301,6 +301,7 @@
 .admin-contact span { display: inline-flex; align-items: center; gap: 5px; }
 .admin-contact .icon { color: var(--faint); }
 .admin-missing { color: var(--faint); font-style: italic; }
+.admin-contact .admin-mobile-warn { color: #b45309; font-weight: 600; cursor: help; }
 
 /* role and department dropdowns read as tags until hovered */
 .admin-table select.admin-quiet {

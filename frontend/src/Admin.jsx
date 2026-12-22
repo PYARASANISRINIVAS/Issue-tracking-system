@@ -453,6 +453,13 @@ export default function Admin() {
                                   <>
                                     {u.email && <span><Icon name="mail" size={12} /> {u.email}</span>}
                                     {u.mobile && <span><Icon name="phone" size={12} /> {u.mobile}</span>}
+                                    {u.mobile_problem && (
+                                      <span className="admin-mobile-warn" title={u.mobile_problem === "shared"
+                                        ? "Another user here has the same mobile number, so WhatsApp can't tell them apart."
+                                        : "This doesn't look like a full mobile number, so WhatsApp can't use it."}>
+                                        <Icon name="alert" size={12} /> {u.mobile_problem === "shared" ? "Number shared" : "Check number"}
+                                      </span>
+                                    )}
                                     {u.teams_upn && (
                                       <span title={u.teams_linked ? `Teams: ${u.teams_upn} (linked)` : `Teams: ${u.teams_upn} (not used yet)`}>
                                         Teams{u.teams_linked ? " ✓" : ""}

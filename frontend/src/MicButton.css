@@ -1,6 +1,7 @@
 /* Mic button for speech typing, shared by every chat box. */
 .mic-wrap { position: relative; display: inline-flex; flex-shrink: 0; align-self: flex-end; }
-.mic-wrap.in-field { position: absolute; right: 6px; bottom: 6px; }
+/* Inside a note box: kept clear of the resize handle and the scrollbar in the corner. */
+.mic-wrap.in-field { position: absolute; right: 16px; bottom: 10px; }
 .mic-wrap button.mic-btn {
   display: grid; place-items: center; width: 40px; height: 40px; padding: 0; margin: 0;
   border: 1px solid #cbd5e1; border-radius: 10px; background: #fff; color: #475569; cursor: pointer;
@@ -24,4 +25,8 @@
 @media (prefers-reduced-motion: reduce) { .mic-wrap button.mic-btn.on { animation: none; } }
 /* A note box with the mic inside its bottom-right corner. */
 .mic-field { position: relative; display: block; }
-.mic-field > textarea { width: 100%; box-sizing: border-box; padding-right: 44px !important; }
+.mic-field > textarea { display: block; width: 100%; box-sizing: border-box; padding-right: 54px !important; }
+
+/* Line up with each chat's own buttons. */
+.ab-input .mic-wrap { align-self: flex-start; }                          /* Agent Assistant: input and Send sit at the top */
+.aw-composer .mic-wrap button.mic-btn { width: 42px; height: 42px; }    /* Employee Assistant: Send is 42px */

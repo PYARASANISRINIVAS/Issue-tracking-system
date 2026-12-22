@@ -30,6 +30,12 @@ export default function IssueChat({ issueId, title, subtitle, closed, onClose })
     }
   }, [issueId]);
 
+  // While this panel is open, the floating Assistant button moves out of its way (IssueChat.css).
+  useEffect(() => {
+    document.body.classList.add("ic-open");
+    return () => document.body.classList.remove("ic-open");
+  }, []);
+
   useEffect(() => {
     let live = true;
     const tick = () => { if (live && !document.hidden) load(); };
